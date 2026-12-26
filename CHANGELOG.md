@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.3.0 – 2026-12-26
+
+- Administratoren können festlegen, welche Modelle erlaubt sind, getrennt für Chat und Texte sowie für Bilder. Die Sperre gilt auch auf dem Server
+- Die App wertet die Modellart aus, die Mammouth bei einem Teil der Modelle angibt. Unbrauchbare neue Modelle werden so auch bei unbekanntem Namen ausgeblendet
+- Die Modellliste auf der Administrationsseite lädt jetzt ohne eigenen API-Schlüssel
+
 ## 1.2.1 – 2026-12-26
 
 - Entscheidungsmodelle wie `d1.3-ultra` und `clef-2` erscheinen nicht mehr in der Chat-Auswahl

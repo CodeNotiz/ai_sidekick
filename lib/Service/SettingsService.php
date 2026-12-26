@@ -41,7 +41,24 @@ class SettingsService {
 	}
 
 	public function chatModel(string $userId): string {
-		return $this->get($userId, 'chat_model', $this->admin->text('chatModel'));
+		return $this->allowedOr('chat', $this->get($userId, 'chat_model', ''), $this->admin->text('chatModel'));
+	}
+
+	public function imageModel(string $userId): string {
+		return $this->allowedOr('image', $this->get($userId, 'image_model', ''), $this->admin->text('imageModel'));
+	}
+
+	public function allowedOr(string $type, string $model, string $default): string {
+		return $model !== '' && $this->admin->isModelAllowed($type, $model) ? $model : $default;
+	}
+
+	/** Prüft auch auf dem Server, nicht nur über die Auswahlliste. */
+	public function requireModel(string $type, string $model): string {
+		$model = $this->admin->modelId($model);
+		if (!$this->admin->isModelAllowed($type, $model)) {
+			throw new AppException($this->l->t('This model is not available.'), Http::STATUS_FORBIDDEN);
+		}
+		return $model;
 	}
 
 	public function maxTokens(string $userId): int {
@@ -78,7 +95,7 @@ class SettingsService {
 			'hasKey' => $key !== '',
 			'keyHint' => strlen($key) >= 12 ? substr($key, -4) : '',
 			'chatModel' => $this->chatModel($userId),
-			'imageModel' => $this->get($userId, 'image_model', $this->admin->text('imageModel')),
+			'imageModel' => $this->imageModel($userId),
 			'maxTokens' => $this->maxTokens($userId),
 			'instructions' => $this->instructions($userId),
 			'folder' => $this->folder($userId),
@@ -91,7 +108,7 @@ class SettingsService {
 		$clean = [];
 		foreach (['chatModel' => 'chat_model', 'imageModel' => 'image_model'] as $name => $key) {
 			if (isset($values[$name])) {
-				$clean[$key] = [$this->modelId((string)$values[$name]), $this->admin->text($name)];
+				$clean[$key] = [$this->requireModel($name === 'imageModel' ? 'image' : 'chat', (string)$values[$name]), $this->admin->text($name)];
 			}
 		}
 		if (isset($values['maxTokens'])) {
@@ -112,10 +129,6 @@ class SettingsService {
 				$this->set($userId, $key, $value);
 			}
 		}
-	}
-
-	public function modelId(string $model): string {
-		return $this->admin->modelId($model);
 	}
 
 	private function readKey(string $userId): string {

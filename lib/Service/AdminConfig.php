@@ -40,6 +40,12 @@ class AdminConfig {
 		'historyMessages' => ['history_messages', 0, 0, 1000],
 	];
 
+	/** Art => Schlüssel in der Datenbank. Eine leere Liste erlaubt alle Modelle. */
+	private const LISTS = [
+		'allowedChat' => 'allowed_chat_models',
+		'allowedImage' => 'allowed_image_models',
+	];
+
 	public function __construct(
 		private IAppConfig $config,
 		private IL10N $l,
@@ -59,6 +65,17 @@ class AdminConfig {
 	public function number(string $name): int {
 		[$key, $default] = self::NUMBERS[$name];
 		return $this->config->getValueInt(Application::APP_ID, $key, $default);
+	}
+
+	/** Die Vorgabe ist immer erlaubt, sonst stünden Nutzer ohne nutzbares Modell da. */
+	public function isModelAllowed(string $type, string $model): bool {
+		$allowed = $this->list($type === 'image' ? 'allowedImage' : 'allowedChat');
+		return $allowed === [] || in_array($model, $allowed, true) || $model === $this->text($type === 'image' ? 'imageModel' : 'chatModel');
+	}
+
+	/** @return list<string> */
+	private function list(string $name): array {
+		return $this->config->getValueArray(Application::APP_ID, self::LISTS[$name], []);
 	}
 
 	/** Abgeschaltete Funktionen auch auf dem Server sperren, nicht nur in der Oberfläche. */
@@ -84,6 +101,9 @@ class AdminConfig {
 		foreach (array_keys(self::NUMBERS) as $name) {
 			$values[$name] = $this->number($name);
 		}
+		foreach (array_keys(self::LISTS) as $name) {
+			$values[$name] = $this->list($name);
+		}
 		return $values;
 	}
 
@@ -102,6 +122,11 @@ class AdminConfig {
 					throw $this->invalid();
 				}
 				$clean[$name] = (int)$value;
+			} elseif (isset(self::LISTS[$name])) {
+				if (!is_array($value) || count($value) > 1000 || array_filter($value, is_string(...)) !== $value) {
+					throw $this->invalid();
+				}
+				$clean[$name] = array_values(array_unique(array_map($this->modelId(...), $value)));
 			} elseif (isset(self::TEXTS[$name])) {
 				if (!is_string($value)) {
 					throw $this->invalid();
@@ -117,6 +142,7 @@ class AdminConfig {
 			match (true) {
 				is_bool($value) => $this->config->setValueBool(Application::APP_ID, self::SWITCHES[$name][0], $value),
 				is_int($value) => $this->config->setValueInt(Application::APP_ID, self::NUMBERS[$name][0], $value),
+				is_array($value) => $this->config->setValueArray(Application::APP_ID, self::LISTS[$name], $value),
 				default => $this->config->setValueString(Application::APP_ID, self::TEXTS[$name][0], $value),
 			};
 		}

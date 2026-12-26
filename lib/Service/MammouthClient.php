@@ -41,6 +41,24 @@ class MammouthClient {
 		return $ids;
 	}
 
+	/**
+	 * Öffentliche Liste ohne Schlüssel. Sie nennt bei einem Teil der Modelle die Art.
+	 *
+	 * @return array<string, string> Modell => Art, leer ohne Angabe
+	 */
+	public function modelModes(): array {
+		$data = $this->json('GET', preg_replace('#/v1$#', '', $this->baseUrl()) . '/public/models', null, timeout: 15);
+		$modes = [];
+		foreach (is_array($data['data'] ?? null) ? $data['data'] : [] as $item) {
+			if (is_string($item['id'] ?? null)) {
+				$mode = $item['model_info']['mode'] ?? null;
+				$modes[$item['id']] = is_string($mode) ? $mode : '';
+			}
+		}
+		ksort($modes, SORT_NATURAL);
+		return $modes;
+	}
+
 	public function usage(string $key): array {
 		$data = $this->json('GET', preg_replace('#/v1$#', '', $this->baseUrl()) . '/key/info', $key);
 		$info = is_array($data['info'] ?? null) ? $data['info'] : $data;
@@ -162,11 +180,11 @@ class MammouthClient {
 		return rtrim($this->appConfig->getValueString(Application::APP_ID, 'base_url', self::BASE_URL), '/');
 	}
 
-	private function json(string $method, string $url, string $key, ?array $payload = null, ?callable $onWait = null): array {
+	private function json(string $method, string $url, ?string $key, ?array $payload = null, ?callable $onWait = null, int $timeout = 900): array {
 		$raw = '';
 		$status = $this->send($method, $url, $key, $payload, static function (string $bytes) use (&$raw): void {
 			$raw .= $bytes;
-		}, $onWait);
+		}, $onWait, $timeout);
 		$data = json_decode($raw, true);
 		if ($status >= 400 || (is_array($data) && isset($data['error']))) {
 			throw $this->apiError($status >= 400 ? $status : 500, is_array($data) ? $data : []);
@@ -182,7 +200,7 @@ class MammouthClient {
 	 * die Verbindung zum Browser am Leben, sonst bricht ein Reverse Proxy bei langsamen
 	 * Modellen nach 60 bis 90 Sekunden ab.
 	 */
-	private function send(string $method, string $url, ?string $key, ?array $payload, callable $onBytes, ?callable $onWait = null): int {
+	private function send(string $method, string $url, ?string $key, ?array $payload, callable $onBytes, ?callable $onWait = null, int $timeout = 900): int {
 		$status = 0;
 		$received = 0;
 		// Ausnahmen aus den Rückrufen merken: cURL meldet sonst nur „Schreibfehler“.
@@ -201,7 +219,7 @@ class MammouthClient {
 			'headers' => ['Accept' => 'application/json, text/event-stream'],
 			'http_errors' => false,
 			'connect_timeout' => 15,
-			'timeout' => 900,
+			'timeout' => $timeout,
 			'on_headers' => static function ($response) use (&$status): void {
 				$status = $response->getStatusCode();
 			},

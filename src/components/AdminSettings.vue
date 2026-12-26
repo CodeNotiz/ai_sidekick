@@ -18,11 +18,18 @@
 
 		<NcSettingsSection :name="tr('Defaults')" :description="tr('The defaults apply to users who have not chosen their own settings.')">
 			<div class="fields">
-				<ModelSelect v-model="values.chatModel" taggable :label="tr('Model for chat and text')" />
-				<ModelSelect v-model="values.imageModel" taggable type="image" :label="tr('Model for images')" />
-				<NcNoteCard v-if="!store.models.chat.length && modelsLoaded" type="info">{{ tr('To choose from the list of models, enter your own API key in the app first.') }}</NcNoteCard>
+				<ModelSelect v-model="values.chatModel" :taggable="modelsFailed" :label="tr('Model for chat and text')" />
+				<ModelSelect v-model="values.imageModel" :taggable="modelsFailed" type="image" :label="tr('Model for images')" />
+				<NcNoteCard v-if="modelsFailed" type="warning">{{ tr('The list of models could not be loaded.') }}</NcNoteCard>
 				<NcTextField v-model="values.maxTokens" type="number" min="256" max="128000" :label="tr('Maximum answer length in tokens')" helperText="256 – 128000" />
 				<NcTextField v-model="values.folder" :label="tr('Folder for saved text and images')" />
+			</div>
+		</NcSettingsSection>
+
+		<NcSettingsSection :name="tr('Allowed models')" :description="tr('If a field is empty, all models are allowed. Otherwise, only the selected models and the default model can be used, and new models from Mammouth have to be added here.')">
+			<div class="fields">
+				<NcSelect v-model="values.allowedChat" class="allowed" multiple :taggable="modelsFailed" keepOpen :options="store.models.chat" :inputLabel="tr('Allowed models for chat and text')" />
+				<NcSelect v-model="values.allowedImage" class="allowed" multiple :taggable="modelsFailed" keepOpen :options="store.models.image" :inputLabel="tr('Allowed models for images')" />
 			</div>
 		</NcSettingsSection>
 
@@ -54,6 +61,7 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import NcFormBox from '@nextcloud/vue/components/NcFormBox'
 import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -64,23 +72,23 @@ import { store } from '../store.js'
 
 const appUrl = window.location.origin + generateUrl('/apps/mammouth_assistant/')
 const values = reactive(loadState('mammouth_assistant', 'admin'))
-const modelsLoaded = ref(false)
+const modelsFailed = ref(false)
 let saved = { ...values }
 let timer = 0
 let queue = Promise.resolve()
 
 onMounted(async () => {
 	try {
-		store.models = await api.get('/models')
+		store.models = await api.get('/admin/models')
 	} catch {
-		// Ohne eigenen Schlüssel lässt sich der Modellname von Hand eingeben.
+		// Der Modellname lässt sich dann von Hand eingeben.
+		modelsFailed.value = true
 	}
-	modelsLoaded.value = true
 })
 
 // Schalter und Auswahl sofort speichern, bei Texten erst nach einer kurzen Pause.
 watch(values, () => {
-	const instant = Object.keys(values).some((key) => values[key] !== saved[key] && (typeof values[key] === 'boolean' || key.endsWith('Model')))
+	const instant = Object.keys(values).some((key) => values[key] !== saved[key] && (typeof values[key] === 'boolean' || key.endsWith('Model') || Array.isArray(values[key])))
 	clearTimeout(timer)
 	timer = setTimeout(() => { queue = queue.then(save) }, instant ? 0 : 1000)
 })
@@ -104,7 +112,7 @@ async function save() {
 .mammouth-admin :deep(.settings-section) { max-width: 740px; }
 .mammouth-admin h3 { margin: 0 0 8px; font-weight: bold; }
 .fields { display: flex; flex-direction: column; gap: 16px; }
-.fields .model-select { width: 100%; }
+.fields .model-select, .fields .allowed { width: 100%; }
 .hint { margin-top: 4px; color: var(--color-text-maxcontrast); }
 a { text-decoration: underline; }
 </style>

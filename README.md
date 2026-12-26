@@ -101,6 +101,7 @@ Administrators find the *Mammouth Assistant* section in the administration setti
 |---|---|---|
 | Header icon, chats, file analysis, text tools, images | on | Each can be turned off. Disabled features are blocked on the server too, saved chats stay readable |
 | Default models, answer length and folder | see above | Apply to users who have not chosen their own settings |
+| Allowed models | all | Separate lists for chat and text and for images. The default models are always allowed. New Mammouth models have to be added once a list is set |
 | Instructions for all chats | empty | Take precedence over the users' instructions, `{user}` becomes the display name |
 | Allow users to add their own instructions | on | |
 | Create chat titles automatically | off | Needs an additional request per chat, paid from the credit of the user |

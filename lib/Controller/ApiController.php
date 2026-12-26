@@ -13,13 +13,13 @@ use OCA\MammouthAssistant\Service\AppException;
 use OCA\MammouthAssistant\Service\AssistantService;
 use OCA\MammouthAssistant\Service\FileService;
 use OCA\MammouthAssistant\Service\MammouthClient;
+use OCA\MammouthAssistant\Service\ModelService;
 use OCA\MammouthAssistant\Service\SettingsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataResponse;
-use OCP\ICacheFactory;
 use OCP\IL10N;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -34,7 +34,7 @@ class ApiController extends Controller {
 		private FileService $files,
 		private MammouthClient $client,
 		private SettingsService $settings,
-		private ICacheFactory $cache,
+		private ModelService $models,
 		private LoggerInterface $logger,
 		private IL10N $l,
 		?string $userId,
@@ -59,7 +59,7 @@ class ApiController extends Controller {
 				$this->client->models($key); // wirft bei ungültigem Schlüssel
 			}
 			$this->settings->setKey($this->userId, $key);
-			$this->modelCache()->remove($this->userId);
+			$this->models->forget($this->userId);
 			return $this->settings->export($this->userId);
 		});
 	}
@@ -77,20 +77,7 @@ class ApiController extends Controller {
 	#[FrontpageRoute(verb: 'GET', url: '/api/models')]
 	public function models(): DataResponse {
 		return $this->respond(function (): array {
-			$key = $this->settings->getKey($this->userId);
-			$cached = $this->modelCache()->get($this->userId);
-			if (!is_array($cached)) {
-				$cached = $this->client->models($key);
-				$this->modelCache()->set($this->userId, $cached, 3600);
-			}
-			$isImage = static fn (string $id): bool => preg_match('/image|banana/i', $id) === 1;
-			// Embedding- und Entscheidungsmodelle schreiben keinen Text und passen nicht in den Chat.
-			// Die Liste von Mammouth nennt keine Modellart, deshalb geht es nur über den Namen.
-			$notForChat = static fn (string $id): bool => preg_match('/embedding|decider|decision|^(bison|clef|jev|d\d)([.-]|$)/i', $id) === 1;
-			return [
-				'chat' => array_values(array_filter($cached, static fn ($id) => !$isImage($id) && !$notForChat($id))),
-				'image' => array_values(array_filter($cached, $isImage)),
-			];
+			return $this->models->forUser($this->userId, $this->settings->getKey($this->userId));
 		});
 	}
 
@@ -114,6 +101,8 @@ class ApiController extends Controller {
 	public function getChat(int $id): DataResponse {
 		return $this->respond(function () use ($id): array {
 			$chat = $this->chats->get($id, $this->userId);
+			// Ein inzwischen gesperrtes Modell durch die Vorgabe ersetzen, damit der Chat weitergehen kann.
+			$chat['model'] = $this->settings->allowedOr('chat', (string)($chat['model'] ?? ''), $this->settings->chatModel($this->userId));
 			$chat['messages'] = array_map(static function (array $m): array {
 				unset($m['fileText']);
 				return $m;
@@ -172,7 +161,7 @@ class ApiController extends Controller {
 	#[UserRateLimit(limit: 20, period: 60)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/images')]
 	public function createImage(string $prompt, string $model): EventStreamResponse {
-		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->image($out, $this->userId, $prompt, $this->settings->modelId($model)));
+		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->image($out, $this->userId, $prompt, $this->settings->requireModel('image', $model)));
 	}
 
 	#[NoAdminRequired]
@@ -189,11 +178,7 @@ class ApiController extends Controller {
 	}
 
 	private function model(string $model): string {
-		return $model === '' ? $this->settings->chatModel($this->userId) : $this->settings->modelId($model);
-	}
-
-	private function modelCache(): \OCP\ICache {
-		return $this->cache->createDistributed(Application::APP_ID . '-models');
+		return $model === '' ? $this->settings->chatModel($this->userId) : $this->settings->requireModel('chat', $model);
 	}
 
 	private function respond(callable $fn): DataResponse {

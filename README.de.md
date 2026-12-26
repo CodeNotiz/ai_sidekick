@@ -101,6 +101,7 @@ Administratoren finden in den Verwaltungseinstellungen den Bereich *Mammouth-Ass
 |---|---|---|
 | Symbol in der Kopfleiste, Chats, Dateiauswertung, Textwerkzeuge, Bilder | an | Einzeln abschaltbar. Abgeschaltete Funktionen sind auch auf dem Server gesperrt, gespeicherte Chats bleiben lesbar |
 | Modelle, Antwortlänge und Ordner | siehe oben | Gelten für Nutzer, die selbst nichts anderes eingestellt haben |
+| Erlaubte Modelle | alle | Getrennt für Chat und Texte sowie für Bilder. Die Vorgabemodelle sind immer erlaubt. Ist eine Liste gesetzt, müssen neue Modelle von Mammouth dort ergänzt werden |
 | Anweisungen für alle Chats | leer | Haben Vorrang vor denen der Nutzer, `{user}` wird zum Anzeigenamen |
 | Nutzern eigene Anweisungen erlauben | an | |
 | Chat-Titel automatisch erstellen | aus | Braucht pro Chat eine zusätzliche Anfrage vom Guthaben des Nutzers |
