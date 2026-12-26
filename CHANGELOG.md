@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.1 – 2026-12-26
+
+- Entscheidungsmodelle wie `d1.3-ultra` und `clef-2` erscheinen nicht mehr in der Chat-Auswahl
+
 ## 1.2.0 – 2026-12-26
 
 - Eigene Seite in den Verwaltungseinstellungen
@@ -8,7 +12,6 @@
 - Anweisungen für alle Chats, eigene Anweisungen der Nutzer lassen sich sperren
 - Chat-Titel auf Wunsch automatisch vom Modell erstellen lassen
 - Anzahl der mitgeschickten Nachrichten begrenzbar
-- Entscheidungsmodelle wie `d1.3-ultra` und `clef-2` erscheinen nicht mehr in der Chat-Auswahl
 
 ## 1.1.1 – 2026-12-26
 
