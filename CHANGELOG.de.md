@@ -1,6 +1,6 @@
 # Änderungen
 
-[English](CHANGELOG.md)
+[English](CHANGELOG.md) · [Français](CHANGELOG.fr.md)
 
 ## 1.3.0 – 2026-12-26
 

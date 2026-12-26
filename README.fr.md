@@ -1,0 +1,200 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/en-dark.svg">
+    <img src="docs/logo/en-light.svg" alt="Assistant Mammouth" height="90">
+  </picture>
+</p>
+
+<h1 align="center">Assistant Mammouth pour Nextcloud</h1>
+
+<p align="center">
+  Discussions, analyse de fichiers, outils de texte et génération d'images avec <a href="https://mammouth.ai">Mammouth AI</a>, directement dans Nextcloud.
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <b>Français</b>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/chat-dark.png">
+    <img src="docs/screenshots/chat-light.png" alt="Discussion avec un fichier joint, contenu d'exemple" width="800">
+  </picture>
+</p>
+
+Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de l'intégration OpenAI.
+
+> **Projet non officiel.** Cette application n'est ni développée ni approuvée par Mammouth AI. Le nom et les logos Mammouth appartiennent à Mammouth AI.
+
+## Fonctionnalités
+
+- **Discussions** avec tous les modèles de chat proposés par Mammouth. Les conversations sont enregistrées, les réponses s'affichent au fur et à mesure et peuvent être arrêtées ou régénérées.
+- **Fichiers :** joignez des fichiers à la discussion ou choisissez *Demander à Mammouth* dans le menu des fichiers.
+- **Outils de texte :** traduire, reformuler, corriger et résumer.
+- **Images :** les images générées sont enregistrées dans votre Nextcloud avec l'étiquette `Generated using AI`.
+- **Coûts :** le prix de chaque réponse est affiché lorsque Mammouth le communique.
+- **Une clé par utilisateur :** chacun saisit sa propre clé API Mammouth et utilise son propre crédit.
+- **Langues :** l'anglais et 45 autres traductions, y compris des langues écrites de droite à gauche.
+
+<details>
+<summary>Capture d'écran des outils de texte</summary>
+
+![Traduction d'un texte, contenu d'exemple](docs/screenshots/text.png)
+
+</details>
+
+## Prérequis
+
+- Nextcloud 35
+- PHP 8.3 ou plus récent avec les extensions `curl` et `zip`
+- Une clé API Mammouth par utilisateur, à créer dans les [paramètres du compte Mammouth](https://mammouth.ai/app/account/settings/api)
+- Un accès HTTPS sortant du serveur vers `api.mammouth.ai`
+
+## Installation
+
+Téléchargez `mammouth_assistant.tar.gz` depuis la [dernière version publiée](https://github.com/CodeNotiz/mammouth_assistant/releases/latest). Les archives *Source code* ne fonctionnent pas sans compilation.
+
+### Docker
+
+Remplacez `nextcloud` par le nom de votre conteneur :
+
+```bash
+docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
+docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
+docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
+```
+
+### Sans Docker
+
+Exécutez ces commandes dans votre dossier Nextcloud. Adaptez le dossier des applications et l'utilisateur du serveur web si les vôtres sont différents :
+
+```bash
+sudo tar xzf /path/to/mammouth_assistant.tar.gz -C apps
+sudo chown -R www-data:www-data apps/mammouth_assistant
+sudo -u www-data php occ app:enable mammouth_assistant
+```
+
+## Premiers pas
+
+1. Cliquez sur l'icône Mammouth dans la barre d'en-tête, à gauche de la cloche. L'application n'apparaît pas dans le menu des applications.
+2. Saisissez votre clé API. Elle est vérifiée avant d'être enregistrée.
+3. Commencez une discussion.
+
+## Paramètres utilisateur
+
+Chaque utilisateur a ses propres paramètres :
+
+| Paramètre | Valeur par défaut | Remarques |
+|---|---|---|
+| Modèle pour les discussions et les textes | `mammouth-recommended` | Modifiable aussi pour chaque discussion |
+| Modèle pour les images | `gpt-image-2` | |
+| Longueur maximale de la réponse | 8192 jetons | De 256 à 128000, certains modèles en autorisent moins |
+| Dossier | `Mammouth` | Les images vont dans un sous-dossier nommé dans la langue de l'utilisateur |
+| Instructions personnalisées | vide | Envoyées avec chaque message de discussion, pas utilisées pour les outils de texte ni pour les images |
+
+## Administration
+
+Les administrateurs trouvent la section *Assistant Mammouth* dans les paramètres d'administration. Les modifications sont enregistrées automatiquement et s'appliquent à tous les utilisateurs :
+
+| Paramètre | Valeur par défaut | Remarques |
+|---|---|---|
+| Icône dans la barre d'en-tête, discussions, analyse de fichiers, outils de texte, images | activé | Chaque élément peut être désactivé. Les fonctions désactivées sont aussi bloquées sur le serveur, les discussions enregistrées restent lisibles |
+| Modèles, longueur de réponse et dossier par défaut | voir ci-dessus | S'appliquent aux utilisateurs qui n'ont pas choisi leurs propres paramètres |
+| Modèles autorisés | tous | Listes distinctes pour les discussions et les textes, et pour les images. Les modèles par défaut sont toujours autorisés. Dès qu'une liste est définie, les nouveaux modèles de Mammouth doivent y être ajoutés |
+| Instructions pour toutes les discussions | vide | Priment sur les instructions des utilisateurs, `{user}` est remplacé par le nom affiché |
+| Autoriser les utilisateurs à ajouter leurs propres instructions | activé | |
+| Créer automatiquement les titres des discussions | désactivé | Nécessite une requête supplémentaire par discussion, prélevée sur le crédit de l'utilisateur |
+| Nombre de messages récents à envoyer | 0 | 0 envoie toute la conversation |
+
+Il n'y a pas de clé API commune. Chaque utilisateur a besoin de la sienne.
+
+<details>
+<summary>Capture d'écran de la page d'administration</summary>
+
+![Paramètres d'administration, en anglais](docs/screenshots/admin.png)
+
+</details>
+
+Vous pouvez aussi limiter l'application à certains groupes :
+
+```bash
+php occ app:enable mammouth_assistant --groups=staff
+```
+
+## Fichiers pris en charge
+
+| Type | Formats |
+|---|---|
+| Documents | PDF, DOCX, ODT |
+| Feuilles de calcul | XLSX, ODS |
+| Présentations | PPTX, ODP |
+| Texte | Texte brut, Markdown, CSV, JSON, XML, code source et formats similaires |
+| Images | PNG, JPEG, WebP, GIF, si le modèle choisi sait lire les images |
+
+Jusqu'à 10 fichiers par message, 25 Mo chacun. Seuls les 300 000 premiers caractères d'un fichier très long sont utilisés, et la discussion le signale. Les PDF numérisés nécessitent d'abord une reconnaissance de texte (OCR).
+
+## Confidentialité
+
+- Les messages, l'historique de la discussion et les fichiers joints sont envoyés à `api.mammouth.ai` pour y être traités.
+- La clé API est stockée chiffrée et n'est jamais renvoyée en entier au navigateur.
+- Les discussions sont stockées **non chiffrées** dans la base de données de Nextcloud. Elles sont supprimées en même temps que le compte utilisateur.
+- Les fichiers partagés sans autorisation de téléchargement ne peuvent pas être envoyés à Mammouth.
+
+## Mise à jour
+
+### Avec le script
+
+[`scripts/mammouth-update.sh`](scripts/mammouth-update.sh) effectue toutes les étapes pour les installations Docker. Il vérifie l'archive, sauvegarde les anciens fichiers de l'application et les restaure si le remplacement échoue. Ses messages sont en allemand. Placez-le dans le même dossier que `mammouth_assistant.tar.gz` sur l'hôte Docker et indiquez l'archive et le nom de votre conteneur :
+
+```bash
+bash mammouth-update.sh mammouth_assistant.tar.gz nextcloud
+```
+
+### À la main
+
+```bash
+docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
+docker exec nextcloud rm -rf /var/www/html/custom_apps/mammouth_assistant
+docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
+docker exec -u www-data nextcloud php occ upgrade
+```
+
+Les discussions et les paramètres sont conservés. Supprimez uniquement le dossier et n'utilisez pas `occ app:remove` pour les mises à jour.
+
+## Dépannage
+
+**L'icône n'apparaît pas dans la barre d'en-tête.** Rechargez la page avec Ctrl+F5 et vérifiez que l'application est activée pour votre groupe.
+
+**Les réponses s'affichent d'un seul coup.** Un proxy inverse met la réponse en mémoire tampon. L'application envoie `X-Accel-Buffering: no`, que Nginx respecte par défaut. Pour d'autres proxys, il peut être nécessaire de désactiver la mise en mémoire tampon.
+
+**« La réponse a atteint la longueur maximale. »** Augmentez la longueur maximale de la réponse dans les paramètres.
+
+**Mammouth signale une erreur.** Les problèmes comme un crédit épuisé ou une limite atteinte sont affichés à l'utilisateur et ne sont pas consignés comme erreurs dans le journal. En cas d'erreur inattendue, ouvrez une [issue](https://github.com/CodeNotiz/mammouth_assistant/issues) et joignez l'entrée du journal de Nextcloud. Retirez d'abord les clés API et les données personnelles.
+
+## Développement
+
+Le backend est écrit en PHP, l'interface en Vue 3 avec les composants Nextcloud. Il faut Composer et Node.js 22 ou plus récent :
+
+```bash
+git clone https://github.com/CodeNotiz/mammouth_assistant.git
+cd mammouth_assistant
+composer install --no-dev
+npm install
+npm run build
+```
+
+`js/` et `vendor/` sont créés lors de la compilation et ne font pas partie du dépôt. Pour créer l'archive, exécutez cette commande dans le dossier parent :
+
+```bash
+tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts mammouth_assistant
+```
+
+### Traductions
+
+Chaque langue a un fichier `.js` et un fichier `.json` au contenu identique dans `l10n/`. Les traductions, y compris cette page, n'ont pas été relues par des locuteurs natifs. Les corrections sont donc les bienvenues. Si une langue manque, l'application s'affiche en anglais.
+
+## Licence
+
+[AGPL-3.0-or-later](COPYING). Le nom et les logos Mammouth ne sont pas couverts par cette licence. Les fichiers PDF sont lus avec [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).

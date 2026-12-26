@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Deutsch</b>
+  <a href="README.md">English</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a>
 </p>
 
 <p align="center">
