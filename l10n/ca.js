@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "Clau API",
     "Ask Mammouth": "Pregunta a Mammouth",
     "Ask a question or attach files from Nextcloud.": "Feu una pregunta o adjunteu fitxers del Nextcloud.",
+    "Assistant": "Assistent",
     "Attach": "Adjunta",
     "Attach files": "Adjunta fitxers",
     "Cancel": "Cancel·la",

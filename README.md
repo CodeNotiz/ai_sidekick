@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="img/logotype-dark.svg">
-    <img src="img/logotype.svg" alt="Mammouth" height="70">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/en-dark.svg">
+    <img src="docs/logo/en-light.svg" alt="Mammouth Assistant" height="90">
   </picture>
 </p>
 

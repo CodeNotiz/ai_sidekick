@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "API-kulcs",
     "Ask Mammouth": "Mammouth megkérdezése",
     "Ask a question or attach files from Nextcloud.": "Tegyen fel egy kérdést, vagy csatoljon fájlokat a Nextcloudból.",
+    "Assistant": "Asszisztens",
     "Attach": "Csatolás",
     "Attach files": "Fájlok csatolása",
     "Cancel": "Mégse",

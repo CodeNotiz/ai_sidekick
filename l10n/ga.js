@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "Eochair API",
     "Ask Mammouth": "Cuir ceist ar Mammouth",
     "Ask a question or attach files from Nextcloud.": "Cuir ceist nó ceangail comhaid ó Nextcloud.",
+    "Assistant": "Cúntóir",
     "Attach": "Ceangail",
     "Attach files": "Ceangail comhaid",
     "Cancel": "Cealaigh",

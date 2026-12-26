@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1 – 2026-12-26
+
+- „Assistent“ unter dem Mammouth-Schriftzug auf der Startseite, in der Sprache des Nutzers
+
 ## 1.1.0 – 2026-12-26
 
 - Oberfläche auf Englisch und in 45 weiteren Sprachversionen, auch von rechts nach links

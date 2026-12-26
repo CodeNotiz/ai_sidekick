@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "API キー",
     "Ask Mammouth": "Mammouth に聞く",
     "Ask a question or attach files from Nextcloud.": "質問するか、Nextcloud のファイルを添付してください。",
+    "Assistant": "アシスタント",
     "Attach": "添付",
     "Attach files": "ファイルを添付",
     "Cancel": "キャンセル",

@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "API anahtarı",
     "Ask Mammouth": "Mammouth'a sor",
     "Ask a question or attach files from Nextcloud.": "Bir soru sorun veya Nextcloud'dan dosya ekleyin.",
+    "Assistant": "Yardımcısı",
     "Attach": "Ekle",
     "Attach files": "Dosya ekle",
     "Cancel": "İptal",

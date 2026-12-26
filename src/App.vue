@@ -46,7 +46,7 @@
 				class="setup"
 				:name="tr('Connect Mammouth')"
 				:description="tr('Enter your own API key to get started.')">
-				<template #icon><MammouthLogo type="logotype" :size="56" /></template>
+				<template #icon><AppLogotype /></template>
 				<template #action><NcButton variant="primary" @click="settingsOpen = true">{{ tr('Enter API key') }}</NcButton></template>
 			</NcEmptyContent>
 			<template v-else>
@@ -79,7 +79,7 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ChatView from './components/ChatView.vue'
 import ImageView from './components/ImageView.vue'
-import MammouthLogo from './components/MammouthLogo.vue'
+import AppLogotype from './components/AppLogotype.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import TextView from './components/TextView.vue'
 import { api } from './api.js'

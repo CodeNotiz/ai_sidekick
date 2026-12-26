@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "Khóa API",
     "Ask Mammouth": "Hỏi Mammouth",
     "Ask a question or attach files from Nextcloud.": "Đặt câu hỏi hoặc đính kèm tệp từ Nextcloud.",
+    "Assistant": "Trợ lý",
     "Attach": "Đính kèm",
     "Attach files": "Đính kèm tệp",
     "Cancel": "Hủy",

@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "API 密鑰",
     "Ask Mammouth": "詢問 Mammouth",
     "Ask a question or attach files from Nextcloud.": "提出問題，或附加 Nextcloud 中的檔案。",
+    "Assistant": "助理",
     "Attach": "附加",
     "Attach files": "附加檔案",
     "Cancel": "取消",

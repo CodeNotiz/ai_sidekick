@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "Clé API",
     "Ask Mammouth": "Demander à Mammouth",
     "Ask a question or attach files from Nextcloud.": "Posez une question ou joignez des fichiers depuis Nextcloud.",
+    "Assistant": "Assistant",
     "Attach": "Joindre",
     "Attach files": "Joindre des fichiers",
     "Cancel": "Annuler",

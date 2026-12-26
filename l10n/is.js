@@ -6,6 +6,7 @@ OC.L10N.register(
     "API key": "API-lykill",
     "Ask Mammouth": "Spyrja Mammouth",
     "Ask a question or attach files from Nextcloud.": "Spyrðu spurningar eða hengdu við skrár úr Nextcloud.",
+    "Assistant": "Aðstoð",
     "Attach": "Hengja við",
     "Attach files": "Hengja við skrár",
     "Cancel": "Hætta við",
