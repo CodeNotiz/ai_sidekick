@@ -49,6 +49,10 @@ npm install
 npm run build
 ```
 
-`js/` und `vendor/` liegen nicht im Repository. Das fertige Paket `mammouth_assistant.tar.gz` hängt an den Releases.
+`js/` und `vendor/` liegen nicht im Repository und entstehen erst dabei. Danach das Paket für die Installation packen, vom übergeordneten Ordner aus:
+
+```bash
+tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore mammouth_assistant
+```
 
 Lizenz: AGPL-3.0-or-later. Kein offizielles Produkt von Mammouth AI. Name und Logos gehören Mammouth AI.
