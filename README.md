@@ -1,10 +1,62 @@
-# Mammouth-Assistent für Nextcloud 35
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/logotype-dark.svg">
+    <img src="img/logotype.svg" alt="Mammouth" height="70">
+  </picture>
+</p>
 
-Eigenständiger KI-Assistent für [Mammouth AI](https://mammouth.ai). Braucht weder den Nextcloud Assistant noch die OpenAI-Integration.
+<h1 align="center">Mammouth Assistant for Nextcloud</h1>
 
-## Installation (Docker)
+<p align="center">
+  Chat, file analysis, text tools and image generation with <a href="https://mammouth.ai">Mammouth AI</a>, right inside Nextcloud.
+</p>
 
-`nextcloud` durch den Namen deines Containers ersetzen:
+<p align="center">
+  <b>English</b> · <a href="README.de.md">Deutsch</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/chat-dark.png">
+    <img src="docs/screenshots/chat-light.png" alt="Chat with an attached file, sample content" width="800">
+  </picture>
+</p>
+
+This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenAI integration.
+
+> **Unofficial project.** This app is not made or endorsed by Mammouth AI. The Mammouth name and logos belong to Mammouth AI.
+
+## Features
+
+- **Chat** with any chat model Mammouth offers. Conversations are saved, answers appear as they are written, and you can stop or regenerate them.
+- **Files:** attach files in the chat or choose *Ask Mammouth* in the Files menu.
+- **Text tools:** translate, rewrite, correct and summarize.
+- **Images:** generated images are saved to your Nextcloud and tagged `Generated using AI`.
+- **Costs:** the price of each answer is shown when Mammouth reports it.
+- **One key per user:** everyone enters their own Mammouth API key and uses their own credit.
+- **Languages:** English and 45 other translations, including right-to-left languages.
+
+<details>
+<summary>Screenshot of the text tools</summary>
+
+![Translating a text, sample content](docs/screenshots/text.png)
+
+</details>
+
+## Requirements
+
+- Nextcloud 35
+- PHP 8.3 or newer with the `curl` and `zip` extensions
+- A Mammouth API key for each user, created in the [Mammouth account settings](https://mammouth.ai/app/account/settings/api)
+- Outgoing HTTPS access from the server to `api.mammouth.ai`
+
+## Installation
+
+Download `mammouth_assistant.tar.gz` from the [latest release](https://github.com/CodeNotiz/mammouth_assistant/releases/latest). The *Source code* archives do not run without a build.
+
+### Docker
+
+Replace `nextcloud` with the name of your container:
 
 ```bash
 docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
@@ -13,9 +65,60 @@ docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammo
 docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
 ```
 
-Danach in der Kopfleiste auf das Mammouth-Symbol links neben der Glocke klicken und den eigenen API-Schlüssel eintragen.
+### Without Docker
 
-## Update
+Run this in your Nextcloud folder. Adjust the apps folder and the web server user if yours differ:
+
+```bash
+sudo tar xzf /path/to/mammouth_assistant.tar.gz -C apps
+sudo chown -R www-data:www-data apps/mammouth_assistant
+sudo -u www-data php occ app:enable mammouth_assistant
+```
+
+## Getting started
+
+1. Click the Mammouth icon in the header, to the left of the bell. The app has no entry in the app menu.
+2. Enter your API key. It is checked before it is saved.
+3. Start a chat.
+
+## Settings
+
+Each user has their own settings:
+
+| Setting | Default | Notes |
+|---|---|---|
+| Model for chat and text | `mammouth-recommended` | Can also be changed for each chat |
+| Model for images | `gpt-image-2` | |
+| Maximum answer length | 8192 tokens | 256 to 128000, some models allow less |
+| Folder | `Mammouth` | Images go into a subfolder named in the user's language |
+| Custom instructions | empty | Sent with every chat message, not used by the text tools or for images |
+
+Administrators can limit the app to certain groups:
+
+```bash
+php occ app:enable mammouth_assistant --groups=staff
+```
+
+## Supported files
+
+| Type | Formats |
+|---|---|
+| Documents | PDF, DOCX, ODT |
+| Spreadsheets | XLSX, ODS |
+| Presentations | PPTX, ODP |
+| Text | Plain text, Markdown, CSV, JSON, XML, source code and similar |
+| Images | PNG, JPEG, WebP, GIF, if the chosen model can read images |
+
+Up to 10 files per message, 25 MB each. Only the first 300,000 characters of a very long file are used, and the chat shows when that happens. Scanned PDFs need text recognition (OCR) first.
+
+## Privacy
+
+- Messages, the chat history and attached files are sent to `api.mammouth.ai` for processing.
+- The API key is stored encrypted and is never sent back to the browser in full.
+- Chats are stored **unencrypted** in the Nextcloud database. They are removed when the user account is deleted.
+- Files shared without download permission cannot be sent to Mammouth.
+
+## Updating
 
 ```bash
 docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
@@ -25,34 +128,40 @@ docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammo
 docker exec -u www-data nextcloud php occ upgrade
 ```
 
-Nur den Ordner löschen, nicht `occ app:remove` verwenden. Chats und Einstellungen liegen in der Datenbank und bleiben so erhalten.
+Chats and settings are kept. Delete only the folder and do not use `occ app:remove` for updates.
 
-## Auf bestimmte Nutzer beschränken
+## Troubleshooting
 
-```bash
-docker exec -u www-data nextcloud php occ app:enable mammouth_assistant --groups=familie
-```
+**The icon is missing from the header.** Reload the page with Ctrl+F5 and check that the app is enabled for your group.
 
-## Sprachen
+**Answers appear all at once.** A reverse proxy is buffering the response. The app sends `X-Accel-Buffering: no`, which Nginx respects by default. Other proxies may need buffering turned off.
 
-Übersetzungen liegen in `l10n/`, je Sprache eine `.js`- und eine `.json`-Datei mit gleichem Inhalt. Fehlt eine Sprache, erscheint die App auf Englisch.
+**"The answer reached the maximum length."** Increase the maximum answer length in the settings.
 
-## Datenschutz
+**Mammouth reports an error.** Used-up credit, limits and similar problems are shown to the user and not logged as errors. Please open an [issue](https://github.com/CodeNotiz/mammouth_assistant/issues) for unexpected errors and include the entry from the Nextcloud log. Remove API keys and personal data first.
 
-Eingaben, Chatverlauf und angehängte Dateien gehen zur Verarbeitung an `api.mammouth.ai`. Der API-Schlüssel wird verschlüsselt gespeichert. Chats liegen unverschlüsselt in der Nextcloud-Datenbank und werden mit dem Nutzerkonto gelöscht.
+## Development
 
-## Selbst bauen
+The backend is written in PHP, the interface in Vue 3 with the Nextcloud components. You need Composer and Node.js 22 or newer:
 
 ```bash
+git clone https://github.com/CodeNotiz/mammouth_assistant.git
+cd mammouth_assistant
 composer install --no-dev
 npm install
 npm run build
 ```
 
-`js/` und `vendor/` liegen nicht im Repository und entstehen erst dabei. Danach das Paket für die Installation packen, vom übergeordneten Ordner aus:
+`js/` and `vendor/` are created by the build and are not part of the repository. To create the package, run this in the parent folder:
 
 ```bash
-tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore mammouth_assistant
+tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs mammouth_assistant
 ```
 
-Lizenz: AGPL-3.0-or-later. Kein offizielles Produkt von Mammouth AI. Name und Logos gehören Mammouth AI.
+### Translations
+
+Each language has a `.js` and a `.json` file with the same content in `l10n/`. The translations have not been reviewed by native speakers, so corrections are very welcome. If a language is missing, the app is shown in English.
+
+## License
+
+[AGPL-3.0-or-later](COPYING). The Mammouth name and logos are not covered by this license. PDF files are read with [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).

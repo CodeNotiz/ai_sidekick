@@ -1,0 +1,167 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="img/logotype-dark.svg">
+    <img src="img/logotype.svg" alt="Mammouth" height="70">
+  </picture>
+</p>
+
+<h1 align="center">Mammouth-Assistent für Nextcloud</h1>
+
+<p align="center">
+  Chat, Dateiauswertung, Textwerkzeuge und Bilderzeugung mit <a href="https://mammouth.ai">Mammouth AI</a>, direkt in Nextcloud.
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <b>Deutsch</b>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/chat-dark.png">
+    <img src="docs/screenshots/chat-light.png" alt="Chat mit angehängter Datei, Beispielinhalt" width="800">
+  </picture>
+</p>
+
+Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die OpenAI-Integration.
+
+> **Inoffizielles Projekt.** Die App stammt nicht von Mammouth AI und wird nicht von Mammouth AI unterstützt. Name und Logos gehören Mammouth AI.
+
+## Funktionen
+
+- **Chat** mit allen Chat-Modellen, die Mammouth anbietet. Verläufe werden gespeichert, Antworten erscheinen schon beim Schreiben und lassen sich stoppen oder neu erzeugen.
+- **Dateien:** im Chat anhängen oder in der Dateien-App *Mammouth fragen* wählen.
+- **Textwerkzeuge:** übersetzen, umschreiben, korrigieren und zusammenfassen.
+- **Bilder:** Erzeugte Bilder landen in deiner Nextcloud und bekommen das Tag `Generated using AI`.
+- **Kosten:** Der Preis jeder Antwort wird angezeigt, sofern Mammouth ihn mitliefert.
+- **Ein Schlüssel pro Nutzer:** Jeder trägt seinen eigenen Mammouth-API-Schlüssel ein und nutzt sein eigenes Guthaben.
+- **Sprachen:** Englisch und 45 weitere Sprachversionen, auch von rechts nach links.
+
+<details>
+<summary>Bildschirmfoto der Textwerkzeuge</summary>
+
+![Einen Text übersetzen, Beispielinhalt](docs/screenshots/text.png)
+
+</details>
+
+## Voraussetzungen
+
+- Nextcloud 35
+- PHP 8.3 oder neuer mit den Erweiterungen `curl` und `zip`
+- ein Mammouth-API-Schlüssel je Nutzer, zu erstellen in den [Mammouth-Kontoeinstellungen](https://mammouth.ai/app/account/settings/api)
+- ausgehende HTTPS-Verbindungen vom Server zu `api.mammouth.ai`
+
+## Installation
+
+Lade `mammouth_assistant.tar.gz` aus dem [neuesten Release](https://github.com/CodeNotiz/mammouth_assistant/releases/latest) herunter. Die Archive mit dem Namen *Source code* laufen nicht ohne vorherigen Build.
+
+### Docker
+
+Ersetze `nextcloud` durch den Namen deines Containers:
+
+```bash
+docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
+docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
+docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
+```
+
+### Ohne Docker
+
+Im Nextcloud-Ordner ausführen. App-Ordner und Nutzer des Webservers bei Bedarf anpassen:
+
+```bash
+sudo tar xzf /pfad/zu/mammouth_assistant.tar.gz -C apps
+sudo chown -R www-data:www-data apps/mammouth_assistant
+sudo -u www-data php occ app:enable mammouth_assistant
+```
+
+## Erste Schritte
+
+1. Klick in der Kopfleiste auf das Mammouth-Symbol links neben der Glocke. Im App-Menü gibt es keinen Eintrag.
+2. Trag deinen API-Schlüssel ein. Er wird vor dem Speichern geprüft.
+3. Beginne einen Chat.
+
+## Einstellungen
+
+Jeder Nutzer hat seine eigenen Einstellungen:
+
+| Einstellung | Vorgabe | Hinweis |
+|---|---|---|
+| Modell für Chat und Texte | `mammouth-recommended` | Lässt sich auch pro Chat ändern |
+| Modell für Bilder | `gpt-image-2` | |
+| Maximale Antwortlänge | 8192 Tokens | 256 bis 128000, manche Modelle erlauben weniger |
+| Ordner | `Mammouth` | Bilder landen in einem Unterordner in der Sprache des Nutzers |
+| Eigene Anweisungen | leer | Gehen bei jeder Chat-Nachricht mit, gelten nicht für Textwerkzeuge und Bilder |
+
+Administratoren können die App auf bestimmte Gruppen beschränken:
+
+```bash
+php occ app:enable mammouth_assistant --groups=familie
+```
+
+## Unterstützte Dateien
+
+| Art | Formate |
+|---|---|
+| Dokumente | PDF, DOCX, ODT |
+| Tabellen | XLSX, ODS |
+| Präsentationen | PPTX, ODP |
+| Text | Textdateien, Markdown, CSV, JSON, XML, Quellcode und Ähnliches |
+| Bilder | PNG, JPEG, WebP, GIF, sofern das gewählte Modell Bilder lesen kann |
+
+Möglich sind bis zu 10 Dateien pro Nachricht mit je höchstens 25 MB. Von sehr langen Dateien werden nur die ersten 300.000 Zeichen verwendet, der Chat weist dann darauf hin. Gescannte PDFs brauchen vorher eine Texterkennung (OCR).
+
+## Datenschutz
+
+- Nachrichten, Chatverlauf und angehängte Dateien gehen zur Verarbeitung an `api.mammouth.ai`.
+- Der API-Schlüssel wird verschlüsselt gespeichert und nie vollständig an den Browser zurückgeschickt.
+- Chats liegen **unverschlüsselt** in der Nextcloud-Datenbank. Sie werden mit dem Nutzerkonto gelöscht.
+- Dateien, die ohne Download-Recht freigegeben sind, lassen sich nicht an Mammouth senden.
+
+## Update
+
+```bash
+docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
+docker exec nextcloud rm -rf /var/www/html/custom_apps/mammouth_assistant
+docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
+docker exec -u www-data nextcloud php occ upgrade
+```
+
+Chats und Einstellungen bleiben erhalten. Lösche nur den Ordner und verwende für Updates nicht `occ app:remove`.
+
+## Hilfe bei Problemen
+
+**Das Symbol fehlt in der Kopfleiste.** Lade die Seite mit Strg+F5 neu und prüfe, ob die App für deine Gruppe aktiviert ist.
+
+**Antworten erscheinen erst am Ende in einem Stück.** Ein Reverse Proxy puffert die Antwort. Die App sendet `X-Accel-Buffering: no`, was Nginx standardmäßig beachtet. Bei anderen Proxys musst du das Puffern eventuell selbst abschalten.
+
+**„Die Antwort hat die maximale Länge erreicht.“** Erhöhe in den Einstellungen die maximale Antwortlänge.
+
+**Mammouth meldet einen Fehler.** Aufgebrauchtes Guthaben, Limits und Ähnliches werden dem Nutzer angezeigt und nicht als Fehler protokolliert. Bei unerwarteten Fehlern eröffne bitte ein [Issue](https://github.com/CodeNotiz/mammouth_assistant/issues) mit dem Eintrag aus dem Nextcloud-Protokoll. Entferne vorher API-Schlüssel und persönliche Daten.
+
+## Entwicklung
+
+Das Backend ist in PHP geschrieben, die Oberfläche in Vue 3 mit den Nextcloud-Komponenten. Du brauchst Composer und Node.js ab Version 22:
+
+```bash
+git clone https://github.com/CodeNotiz/mammouth_assistant.git
+cd mammouth_assistant
+composer install --no-dev
+npm install
+npm run build
+```
+
+`js/` und `vendor/` entstehen beim Build und liegen nicht im Repository. Das Paket packst du vom übergeordneten Ordner aus:
+
+```bash
+tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs mammouth_assistant
+```
+
+### Übersetzungen
+
+Jede Sprache hat in `l10n/` eine `.js`- und eine `.json`-Datei mit gleichem Inhalt. Die Übersetzungen sind nicht von Muttersprachlern geprüft, Korrekturen sind daher sehr willkommen. Fehlt eine Sprache, erscheint die App auf Englisch.
+
+## Lizenz
+
+[AGPL-3.0-or-later](COPYING). Name und Logos von Mammouth fallen nicht unter diese Lizenz. PDF-Dateien liest die App mit [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
