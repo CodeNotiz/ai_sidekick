@@ -142,6 +142,16 @@ Möglich sind bis zu 10 Dateien pro Nachricht mit je höchstens 25 MB. Von sehr 
 
 ## Update
 
+### Mit dem Skript
+
+[`scripts/mammouth-update.sh`](scripts/mammouth-update.sh) erledigt bei Docker-Installationen alle Schritte. Es prüft das Paket, sichert die alten App-Dateien und stellt sie wieder her, falls der Austausch fehlschlägt. Leg es auf dem Docker-Host in denselben Ordner wie `mammouth_assistant.tar.gz` und gib Paket und Containernamen an:
+
+```bash
+bash mammouth-update.sh mammouth_assistant.tar.gz nextcloud
+```
+
+### Von Hand
+
 ```bash
 docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
 docker exec nextcloud rm -rf /var/www/html/custom_apps/mammouth_assistant
@@ -177,7 +187,7 @@ npm run build
 `js/` und `vendor/` entstehen beim Build und liegen nicht im Repository. Das Paket packst du vom übergeordneten Ordner aus:
 
 ```bash
-tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs mammouth_assistant
+tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts mammouth_assistant
 ```
 
 ### Übersetzungen
