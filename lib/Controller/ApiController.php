@@ -84,8 +84,11 @@ class ApiController extends Controller {
 				$this->modelCache()->set($this->userId, $cached, 3600);
 			}
 			$isImage = static fn (string $id): bool => preg_match('/image|banana/i', $id) === 1;
+			// Embedding- und Entscheidungsmodelle schreiben keinen Text und passen nicht in den Chat.
+			// Die Liste von Mammouth nennt keine Modellart, deshalb geht es nur über den Namen.
+			$notForChat = static fn (string $id): bool => preg_match('/embedding|decider|decision|^(bison|clef|jev|d\d)([.-]|$)/i', $id) === 1;
 			return [
-				'chat' => array_values(array_filter($cached, static fn ($id) => !$isImage($id) && !str_contains($id, 'embedding'))),
+				'chat' => array_values(array_filter($cached, static fn ($id) => !$isImage($id) && !$notForChat($id))),
 				'image' => array_values(array_filter($cached, $isImage)),
 			];
 		});
