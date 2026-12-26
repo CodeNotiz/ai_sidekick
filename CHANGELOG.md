@@ -1,35 +1,37 @@
-# Änderungen
+# Changelog
+
+[Deutsch](CHANGELOG.de.md)
 
 ## 1.3.0 – 2026-12-26
 
-- Administratoren können festlegen, welche Modelle erlaubt sind, getrennt für Chat und Texte sowie für Bilder. Die Sperre gilt auch auf dem Server
-- Die App wertet die Modellart aus, die Mammouth bei einem Teil der Modelle angibt. Unbrauchbare neue Modelle werden so auch bei unbekanntem Namen ausgeblendet
-- Die Modellliste auf der Administrationsseite lädt jetzt ohne eigenen API-Schlüssel
+- Administrators can choose which models are allowed, separately for chat and text and for images. The restriction is also enforced on the server
+- The app now uses the model type that Mammouth provides for some of its models. New models that cannot be used in the app are hidden even if their name is unknown
+- The model list on the administration page now loads without your own API key
 
 ## 1.2.1 – 2026-12-26
 
-- Entscheidungsmodelle wie `d1.3-ultra` und `clef-2` erscheinen nicht mehr in der Chat-Auswahl
+- Decision models such as `d1.3-ultra` and `clef-2` no longer appear in the chat model list
 
 ## 1.2.0 – 2026-12-26
 
-- Eigene Seite in den Verwaltungseinstellungen
-- Kopfleisten-Symbol, Chats, Dateiauswertung, Textwerkzeuge und Bilder lassen sich einzeln abschalten
-- Vorgaben für Modelle, Antwortlänge und Ordner
-- Anweisungen für alle Chats, eigene Anweisungen der Nutzer lassen sich sperren
-- Chat-Titel auf Wunsch automatisch vom Modell erstellen lassen
-- Anzahl der mitgeschickten Nachrichten begrenzbar
+- Separate page in the administration settings
+- Header icon, chats, file analysis, text tools and images can be turned off individually
+- Defaults for models, answer length and folder
+- Instructions for all chats, and users' own instructions can be blocked
+- Chat titles can optionally be created by the model
+- The number of messages sent along can be limited
 
 ## 1.1.1 – 2026-12-26
 
-- „Assistent“ unter dem Mammouth-Schriftzug auf der Startseite, in der Sprache des Nutzers
+- "Assistant" below the Mammouth lettering on the start page, in the user's language
 
 ## 1.1.0 – 2026-12-26
 
-- Oberfläche auf Englisch und in 45 weiteren Sprachversionen, auch von rechts nach links
-- Symbol in der Kopfleiste links neben der Glocke statt Eintrag im App-Menü
-- Mammouth-Logos für helles und dunkles Design
-- Erzeugte Bilder bekommen das Tag „Generated using AI“
+- Interface in English and 45 more language versions, including right-to-left
+- Icon in the header to the left of the bell instead of an entry in the app menu
+- Mammouth logos for the light and dark themes
+- Generated images are tagged "Generated using AI"
 
 ## 1.0.0 – 2026-12-26
 
-- Erste Version mit Chat, Textwerkzeugen, Dateiauswertung und Bilderzeugung
+- First version with chat, text tools, file analysis and image generation
