@@ -1,0 +1,12 @@
+#mammouth-header {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: var(--header-height, 44px);
+	height: var(--header-height, 44px);
+	border-radius: var(--border-radius-element, 8px);
+}
+#mammouth-header img { width: 26px; height: 26px; }
+#mammouth-header:hover, #mammouth-header[aria-current] { background-color: rgba(127, 127, 127, .25); }
+#mammouth-header:focus-visible { outline: 2px solid var(--color-background-plain-text, #fff); outline-offset: -4px; }

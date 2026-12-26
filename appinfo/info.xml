@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>mammouth_assistant</id>
+	<name>Mammouth Assistant</name>
+	<name lang="de">Mammouth-Assistent</name>
+	<summary>Chat, text tools, file analysis and images with Mammouth AI</summary>
+	<summary lang="de">Chat, Textwerkzeuge, Dateiauswertung und Bilder mit Mammouth AI</summary>
+	<description><![CDATA[Standalone AI assistant for Mammouth AI. It needs neither the Nextcloud Assistant nor the OpenAI integration.
+
+- Chat with any Mammouth model, conversations are saved
+- Summarize files from Nextcloud or ask questions about them
+- Translate, rewrite, correct and summarize text
+- Generate images, saved to Nextcloud and tagged "Generated using AI"
+
+Every user enters their own Mammouth API key. It is stored encrypted.
+
+**Privacy:** Input and attached files are sent to Mammouth AI (api.mammouth.ai) for processing.
+
+Not an official Mammouth AI product.]]></description>
+	<description lang="de"><![CDATA[Eigenständiger KI-Assistent für Mammouth AI. Er braucht weder den Nextcloud Assistant noch die OpenAI-Integration.
+
+- Chat mit allen Modellen von Mammouth, Verläufe werden gespeichert
+- Dateien aus Nextcloud zusammenfassen oder befragen
+- Texte übersetzen, umschreiben, korrigieren und zusammenfassen
+- Bilder erzeugen, in Nextcloud gespeichert und mit „Generated using AI“ markiert
+
+Jeder Nutzer hinterlegt seinen eigenen Mammouth-API-Schlüssel. Er wird verschlüsselt gespeichert.
+
+**Datenschutz:** Eingaben und angehängte Dateien werden zur Verarbeitung an Mammouth AI (api.mammouth.ai) übertragen.
+
+Kein offizielles Produkt von Mammouth AI.]]></description>
+	<version>1.1.0</version>
+	<licence>agpl</licence>
+	<author>Jörg</author>
+	<namespace>MammouthAssistant</namespace>
+	<category>ai</category>
+	<bugs>https://wordpress.codenotiz.de</bugs>
+	<dependencies>
+		<php min-version="8.3"/>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<repair-steps>
+		<post-migration>
+			<step>OCA\MammouthAssistant\Migration\CreateAiTag</step>
+		</post-migration>
+		<install>
+			<step>OCA\MammouthAssistant\Migration\CreateAiTag</step>
+		</install>
+	</repair-steps>
+</info>
