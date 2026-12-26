@@ -1,0 +1,110 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<template>
+	<div class="mammouth-admin">
+		<NcSettingsSection :name="tr('Mammouth Assistant')">
+			<h3>{{ tr('Features') }}</h3>
+			<NcFormBox>
+				<NcFormBoxSwitch v-model="values.header">{{ tr('Mammouth icon in the header') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.chat">{{ tr('Chats') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.files" :disabled="!values.chat">{{ tr('Analyze files') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.text">{{ tr('Edit text') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.images">{{ tr('Generate images') }}</NcFormBoxSwitch>
+			</NcFormBox>
+			<NcNoteCard v-if="!values.header" type="warning">
+				{{ tr('Without the icon, the app can only be opened through the Files menu or this address:') }}
+				<br><a :href="appUrl"><bdi>{{ appUrl }}</bdi></a>
+			</NcNoteCard>
+		</NcSettingsSection>
+
+		<NcSettingsSection :name="tr('Defaults')" :description="tr('The defaults apply to users who have not chosen their own settings.')">
+			<div class="fields">
+				<ModelSelect v-model="values.chatModel" taggable :label="tr('Model for chat and text')" />
+				<ModelSelect v-model="values.imageModel" taggable type="image" :label="tr('Model for images')" />
+				<NcNoteCard v-if="!store.models.chat.length && modelsLoaded" type="info">{{ tr('To choose from the list of models, enter your own API key in the app first.') }}</NcNoteCard>
+				<NcTextField v-model="values.maxTokens" type="number" min="256" max="128000" :label="tr('Maximum answer length in tokens')" helperText="256 – 128000" />
+				<NcTextField v-model="values.folder" :label="tr('Folder for saved text and images')" />
+			</div>
+		</NcSettingsSection>
+
+		<NcSettingsSection :name="tr('Chats')">
+			<div class="fields">
+				<div>
+					<NcTextArea v-model="values.instructions" :label="tr('Instructions for all chats')" resize="vertical" />
+					<p class="hint">{{ tr('They take precedence over the users\' own instructions. {user} is replaced with the display name.') }}</p>
+				</div>
+				<NcFormBox>
+					<NcFormBoxSwitch v-model="values.userInstructions">{{ tr('Allow users to add their own instructions') }}</NcFormBoxSwitch>
+					<NcFormBoxSwitch v-model="values.autoTitle" :description="tr('This needs an additional request per chat, paid from the credit of the user.')">{{ tr('Create chat titles automatically') }}</NcFormBoxSwitch>
+				</NcFormBox>
+				<NcTextArea v-if="values.autoTitle" v-model="values.titleInstructions" :label="tr('Instructions for creating titles')" resize="vertical" />
+				<div>
+					<NcTextField v-model="values.historyMessages" type="number" min="0" max="1000" :label="tr('Number of recent messages to send')" />
+					<p class="hint">{{ tr('0 sends the whole conversation. Fewer messages save credit, but the model no longer knows the earlier ones.') }}</p>
+				</div>
+			</div>
+		</NcSettingsSection>
+	</div>
+</template>
+
+<script setup>
+import { showError, showSuccess } from '@nextcloud/dialogs'
+import { loadState } from '@nextcloud/initial-state'
+import { generateUrl } from '@nextcloud/router'
+import { onMounted, reactive, ref, watch } from 'vue'
+import NcFormBox from '@nextcloud/vue/components/NcFormBox'
+import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
+import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import NcTextField from '@nextcloud/vue/components/NcTextField'
+import ModelSelect from './ModelSelect.vue'
+import { api } from '../api.js'
+import { tr } from '../l10n.js'
+import { store } from '../store.js'
+
+const appUrl = window.location.origin + generateUrl('/apps/mammouth_assistant/')
+const values = reactive(loadState('mammouth_assistant', 'admin'))
+const modelsLoaded = ref(false)
+let saved = { ...values }
+let timer = 0
+let queue = Promise.resolve()
+
+onMounted(async () => {
+	try {
+		store.models = await api.get('/models')
+	} catch {
+		// Ohne eigenen Schlüssel lässt sich der Modellname von Hand eingeben.
+	}
+	modelsLoaded.value = true
+})
+
+// Schalter und Auswahl sofort speichern, bei Texten erst nach einer kurzen Pause.
+watch(values, () => {
+	const instant = Object.keys(values).some((key) => values[key] !== saved[key] && (typeof values[key] === 'boolean' || key.endsWith('Model')))
+	clearTimeout(timer)
+	timer = setTimeout(() => { queue = queue.then(save) }, instant ? 0 : 1000)
+})
+
+async function save() {
+	const changed = Object.fromEntries(Object.entries(values).filter(([key, value]) => String(value) !== String(saved[key])))
+	if (!Object.keys(changed).length) {
+		return
+	}
+	try {
+		await api.put('/admin', { values: changed })
+		saved = { ...saved, ...changed }
+		showSuccess(tr('Saved'))
+	} catch (error) {
+		showError(error.message)
+	}
+}
+</script>
+
+<style scoped>
+.mammouth-admin :deep(.settings-section) { max-width: 740px; }
+.mammouth-admin h3 { margin: 0 0 8px; font-weight: bold; }
+.fields { display: flex; flex-direction: column; gap: 16px; }
+.fields .model-select { width: 100%; }
+.hint { margin-top: 4px; color: var(--color-text-maxcontrast); }
+a { text-decoration: underline; }
+</style>

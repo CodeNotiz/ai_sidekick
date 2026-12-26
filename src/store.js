@@ -5,7 +5,8 @@ import { api } from './api.js'
 import { locale } from './l10n.js'
 
 export const store = reactive({
-	settings: loadState('mammouth_assistant', 'settings'),
+	// Auf der Administrationsseite gibt es diesen Zustand nicht.
+	settings: loadState('mammouth_assistant', 'settings', {}),
 	models: { chat: [], image: [] },
 	modelsError: '',
 	chats: [],

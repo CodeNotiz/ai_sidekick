@@ -81,7 +81,7 @@ sudo -u www-data php occ app:enable mammouth_assistant
 2. Trag deinen API-Schlüssel ein. Er wird vor dem Speichern geprüft.
 3. Beginne einen Chat.
 
-## Einstellungen
+## Einstellungen für Nutzer
 
 Jeder Nutzer hat seine eigenen Einstellungen:
 
@@ -93,7 +93,29 @@ Jeder Nutzer hat seine eigenen Einstellungen:
 | Ordner | `Mammouth` | Bilder landen in einem Unterordner in der Sprache des Nutzers |
 | Eigene Anweisungen | leer | Gehen bei jeder Chat-Nachricht mit, gelten nicht für Textwerkzeuge und Bilder |
 
-Administratoren können die App auf bestimmte Gruppen beschränken:
+## Verwaltung
+
+Administratoren finden in den Verwaltungseinstellungen den Bereich *Mammouth-Assistent*. Änderungen werden automatisch gespeichert und gelten für alle Nutzer:
+
+| Einstellung | Vorgabe | Hinweis |
+|---|---|---|
+| Symbol in der Kopfleiste, Chats, Dateiauswertung, Textwerkzeuge, Bilder | an | Einzeln abschaltbar. Abgeschaltete Funktionen sind auch auf dem Server gesperrt, gespeicherte Chats bleiben lesbar |
+| Modelle, Antwortlänge und Ordner | siehe oben | Gelten für Nutzer, die selbst nichts anderes eingestellt haben |
+| Anweisungen für alle Chats | leer | Haben Vorrang vor denen der Nutzer, `{user}` wird zum Anzeigenamen |
+| Nutzern eigene Anweisungen erlauben | an | |
+| Chat-Titel automatisch erstellen | aus | Braucht pro Chat eine zusätzliche Anfrage vom Guthaben des Nutzers |
+| Anzahl der letzten Nachrichten | 0 | 0 schickt den ganzen Verlauf mit |
+
+Einen gemeinsamen API-Schlüssel gibt es nicht. Jeder Nutzer braucht seinen eigenen.
+
+<details>
+<summary>Bildschirmfoto der Verwaltungsseite</summary>
+
+![Verwaltungseinstellungen](docs/screenshots/admin.png)
+
+</details>
+
+Außerdem lässt sich die App auf bestimmte Gruppen beschränken:
 
 ```bash
 php occ app:enable mammouth_assistant --groups=familie

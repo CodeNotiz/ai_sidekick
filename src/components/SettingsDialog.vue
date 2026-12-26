@@ -21,10 +21,10 @@
 			<form @submit.prevent="saveValues">
 				<h3>{{ tr('Defaults') }}</h3>
 				<ModelSelect v-model="values.chatModel" :label="tr('Model for chat and text')" />
-				<ModelSelect v-model="values.imageModel" type="image" :label="tr('Model for images')" />
+				<ModelSelect v-if="store.settings.features.images" v-model="values.imageModel" type="image" :label="tr('Model for images')" />
 				<NcTextField v-model="values.maxTokens" type="number" min="256" max="128000" :label="tr('Maximum answer length in tokens')" helperText="256 – 128000" />
 				<NcTextField v-model="values.folder" :label="tr('Folder for saved text and images')" />
-				<NcTextArea v-model="values.instructions" :label="tr('Custom instructions for every chat')" resize="vertical" />
+				<NcTextArea v-if="store.settings.features.userInstructions" v-model="values.instructions" :label="tr('Custom instructions for every chat')" resize="vertical" />
 				<NcButton type="submit" variant="primary" :disabled="busy">{{ tr('Save') }}</NcButton>
 			</form>
 			<NcNoteCard v-if="error" type="error">{{ error }}</NcNoteCard>

@@ -3,13 +3,13 @@
 	<NcContent appName="mammouth_assistant">
 		<NcAppNavigation :aria-label="tr('Mammouth Assistant')">
 			<template #list>
-				<NcAppNavigationItem :name="tr('New chat')" :active="view === 'chat' && !chatId" @click.prevent="go('neu')">
+				<NcAppNavigationItem v-if="features.chat" :name="tr('New chat')" :active="view === 'chat' && !chatId" @click.prevent="go('neu')">
 					<template #icon><NcIconSvgWrapper :path="mdiPlus" /></template>
 				</NcAppNavigationItem>
-				<NcAppNavigationItem :name="tr('Edit text')" :active="view === 'texte'" @click.prevent="go('texte')">
+				<NcAppNavigationItem v-if="features.text" :name="tr('Edit text')" :active="view === 'texte'" @click.prevent="go('texte')">
 					<template #icon><NcIconSvgWrapper :path="mdiTextBoxEditOutline" /></template>
 				</NcAppNavigationItem>
-				<NcAppNavigationItem :name="tr('Generate images')" :active="view === 'bilder'" @click.prevent="go('bilder')">
+				<NcAppNavigationItem v-if="features.images" :name="tr('Generate images')" :active="view === 'bilder'" @click.prevent="go('bilder')">
 					<template #icon><NcIconSvgWrapper :path="mdiImageOutline" /></template>
 				</NcAppNavigationItem>
 				<NcAppNavigationCaption v-if="store.chats.length" :name="tr('Chats')" />
@@ -51,7 +51,10 @@
 			</NcEmptyContent>
 			<template v-else>
 				<NcNoteCard v-if="store.modelsError" class="models-error" type="warning">{{ tr('The list of models could not be loaded.') }} {{ store.modelsError }}</NcNoteCard>
-				<TextView v-if="view === 'texte'" />
+				<NcEmptyContent v-if="!allowed" class="setup" :name="tr('This feature has been disabled by the administration.')">
+					<template #icon><MammouthLogo :size="64" /></template>
+				</NcEmptyContent>
+				<TextView v-else-if="view === 'texte'" />
 				<ImageView v-else-if="view === 'bilder'" />
 				<ChatView v-else :key="viewKey" :chatId="chatId" :initialFiles="initialFiles" @created="onCreated" />
 			</template>
@@ -65,7 +68,7 @@
 <script setup>
 import { mdiCogOutline, mdiImageOutline, mdiPlus, mdiTextBoxEditOutline, mdiTrashCanOutline } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
@@ -80,13 +83,17 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ChatView from './components/ChatView.vue'
 import ImageView from './components/ImageView.vue'
 import AppLogotype from './components/AppLogotype.vue'
+import MammouthLogo from './components/MammouthLogo.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import TextView from './components/TextView.vue'
 import { api } from './api.js'
 import { tr } from './l10n.js'
 import { loadChats, loadModels, store } from './store.js'
 
+const { features } = store.settings
 const view = ref('chat')
+// Gespeicherte Chats bleiben lesbar, auch wenn der Chat abgeschaltet ist.
+const allowed = computed(() => ({ texte: features.text, bilder: features.images })[view.value] ?? (features.chat || chatId.value !== 0))
 const chatId = ref(0)
 const viewKey = ref(0)
 const initialFiles = ref([])
@@ -102,6 +109,9 @@ function readHash() {
 	const [, name = '', rest = ''] = window.location.hash.match(/^#\/([a-z]+)(?:\/(.*))?$/) ?? []
 	initialFiles.value = []
 	view.value = ['texte', 'bilder'].includes(name) ? name : 'chat'
+	if (!name && !features.chat) {
+		view.value = features.text ? 'texte' : features.images ? 'bilder' : 'chat'
+	}
 	chatId.value = name === 'chat' ? Number(rest) || 0 : 0
 	if (name === 'neu' && rest) {
 		try {

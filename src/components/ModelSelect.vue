@@ -5,6 +5,7 @@
 		:modelValue="modelValue"
 		:options="options"
 		:clearable="false"
+		:taggable="taggable"
 		:labelOutside="!label"
 		:inputLabel="label || undefined"
 		:aria-label-combobox="label || tr('Model')"
@@ -25,6 +26,8 @@ const props = defineProps({
 	modelValue: { type: String, required: true },
 	type: { type: String, default: 'chat' },
 	label: { type: String, default: '' },
+	/** Eigene Eingabe erlauben, z. B. wenn die Modellliste nicht geladen ist. */
+	taggable: { type: Boolean, default: false },
 })
 defineEmits(['update:modelValue'])
 

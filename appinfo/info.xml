@@ -30,7 +30,7 @@ Jeder Nutzer hinterlegt seinen eigenen Mammouth-API-Schlüssel. Er wird verschl�
 **Datenschutz:** Eingaben und angehängte Dateien werden zur Verarbeitung an Mammouth AI (api.mammouth.ai) übertragen.
 
 Kein offizielles Produkt von Mammouth AI.]]></description>
-	<version>1.1.1</version>
+	<version>1.2.0</version>
 	<licence>agpl</licence>
 	<author>Jörg</author>
 	<namespace>MammouthAssistant</namespace>
@@ -48,4 +48,8 @@ Kein offizielles Produkt von Mammouth AI.]]></description>
 			<step>OCA\MammouthAssistant\Migration\CreateAiTag</step>
 		</install>
 	</repair-steps>
+	<settings>
+		<admin>OCA\MammouthAssistant\Settings\Admin</admin>
+		<admin-section>OCA\MammouthAssistant\Settings\AdminSection</admin-section>
+	</settings>
 </info>

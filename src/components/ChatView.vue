@@ -37,7 +37,7 @@
 							<NcButton variant="tertiary" size="small" :aria-label="tr('Save to Nextcloud')" :title="tr('Save to Nextcloud')" @click="save(message.content)">
 								<template #icon><NcIconSvgWrapper :path="mdiContentSaveOutline" :size="18" /></template>
 							</NcButton>
-							<NcButton v-if="message === messages.at(-1) && !busy" variant="tertiary" size="small" :aria-label="tr('Regenerate')" :title="tr('Regenerate')" @click="retry">
+							<NcButton v-if="features.chat && message === messages.at(-1) && !busy" variant="tertiary" size="small" :aria-label="tr('Regenerate')" :title="tr('Regenerate')" @click="retry">
 								<template #icon><NcIconSvgWrapper :path="mdiRefresh" :size="18" /></template>
 							</NcButton>
 							<span>{{ [message.model, formatCost(message.cost)].filter(Boolean).join(' · ') }}</span>
@@ -47,11 +47,11 @@
 			</ol>
 			<NcNoteCard v-if="error" :type="errorType" class="chat__error">
 				{{ error }}
-				<NcButton v-if="canRetry" class="chat__retry" @click="retry">{{ tr('Try again') }}</NcButton>
+				<NcButton v-if="canRetry && features.chat" class="chat__retry" @click="retry">{{ tr('Try again') }}</NcButton>
 			</NcNoteCard>
 		</div>
 
-		<form class="composer" @submit.prevent="send">
+		<form v-if="features.chat" class="composer" @submit.prevent="send">
 			<ul v-if="files.length" class="composer__files">
 				<li v-for="file in files" :key="file.fileId">
 					<span>{{ file.name }}</span>
@@ -69,7 +69,7 @@
 				@input="resize"
 				@keydown.enter.exact="onEnter" />
 			<div class="composer__bar">
-				<NcButton variant="tertiary" :aria-label="tr('Attach files')" :title="tr('Attach files')" @click="pick">
+				<NcButton v-if="features.files" variant="tertiary" :aria-label="tr('Attach files')" :title="tr('Attach files')" @click="pick">
 					<template #icon><NcIconSvgWrapper :path="mdiPaperclip" /></template>
 				</NcButton>
 				<ModelSelect v-model="model" />
@@ -115,9 +115,10 @@ const hints = {
 	length: tr('The answer reached the maximum length. You can increase it in the settings.'),
 }
 
+const { features } = store.settings
 const id = ref(props.chatId)
 const messages = ref([])
-const files = ref([...props.initialFiles])
+const files = ref(features.files ? [...props.initialFiles] : [])
 const draft = ref('')
 const model = ref(store.settings.chatModel)
 const loading = ref(props.chatId !== 0)
@@ -181,6 +182,9 @@ async function toBottom(force = false) {
 
 function resize() {
 	const el = input.value
+	if (!el) {
+		return
+	}
 	el.style.height = 'auto'
 	el.style.height = Math.min(el.scrollHeight, 240) + 'px'
 }
@@ -270,6 +274,8 @@ async function run(path, body, onAccepted) {
 					id.value = event.chat.id
 					emit('created', event.chat.id)
 				}
+			} else if (event.chat) {
+				upsertChat(event.chat) // nachträglich erzeugter Titel
 			} else if (event.delta) {
 				pending += event.delta
 				frame ||= requestAnimationFrame(flush)

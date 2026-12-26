@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.2.0 – 2026-12-26
+
+- Eigene Seite in den Verwaltungseinstellungen
+- Kopfleisten-Symbol, Chats, Dateiauswertung, Textwerkzeuge und Bilder lassen sich einzeln abschalten
+- Vorgaben für Modelle, Antwortlänge und Ordner
+- Anweisungen für alle Chats, eigene Anweisungen der Nutzer lassen sich sperren
+- Chat-Titel auf Wunsch automatisch vom Modell erstellen lassen
+- Anzahl der mitgeschickten Nachrichten begrenzbar
+
 ## 1.1.1 – 2026-12-26
 
 - „Assistent“ unter dem Mammouth-Schriftzug auf der Startseite, in der Sprache des Nutzers

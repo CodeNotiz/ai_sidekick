@@ -13,16 +13,12 @@ use OCP\IL10N;
 use OCP\Security\ICrypto;
 
 class SettingsService {
-	public const DEFAULT_CHAT_MODEL = 'mammouth-recommended';
-	public const DEFAULT_IMAGE_MODEL = 'gpt-image-2';
-	public const DEFAULT_FOLDER = 'Mammouth';
-	public const DEFAULT_MAX_TOKENS = 8192;
-
 	public function __construct(
 		private IUserConfig $config,
 		private ICrypto $crypto,
 		private IL10N $l,
 		private FileService $files,
+		private AdminConfig $admin,
 	) {
 	}
 
@@ -45,11 +41,11 @@ class SettingsService {
 	}
 
 	public function chatModel(string $userId): string {
-		return $this->get($userId, 'chat_model', self::DEFAULT_CHAT_MODEL);
+		return $this->get($userId, 'chat_model', $this->admin->text('chatModel'));
 	}
 
 	public function maxTokens(string $userId): int {
-		return (int)$this->get($userId, 'max_tokens', (string)self::DEFAULT_MAX_TOKENS);
+		return (int)$this->get($userId, 'max_tokens', (string)$this->admin->number('maxTokens'));
 	}
 
 	public function instructions(string $userId): string {
@@ -57,7 +53,7 @@ class SettingsService {
 	}
 
 	public function folder(string $userId): string {
-		return $this->get($userId, 'folder', self::DEFAULT_FOLDER);
+		return $this->get($userId, 'folder', $this->admin->text('folder'));
 	}
 
 	/**
@@ -82,49 +78,44 @@ class SettingsService {
 			'hasKey' => $key !== '',
 			'keyHint' => strlen($key) >= 12 ? substr($key, -4) : '',
 			'chatModel' => $this->chatModel($userId),
-			'imageModel' => $this->get($userId, 'image_model', self::DEFAULT_IMAGE_MODEL),
+			'imageModel' => $this->get($userId, 'image_model', $this->admin->text('imageModel')),
 			'maxTokens' => $this->maxTokens($userId),
 			'instructions' => $this->instructions($userId),
 			'folder' => $this->folder($userId),
 			'imageFolder' => $this->imageFolder($userId),
+			'features' => $this->admin->features(),
 		];
 	}
 
 	public function update(string $userId, array $values): void {
+		$clean = [];
 		foreach (['chatModel' => 'chat_model', 'imageModel' => 'image_model'] as $name => $key) {
 			if (isset($values[$name])) {
-				$this->set($userId, $key, $this->modelId((string)$values[$name]));
+				$clean[$key] = [$this->modelId((string)$values[$name]), $this->admin->text($name)];
 			}
 		}
 		if (isset($values['maxTokens'])) {
-			$max = (int)$values['maxTokens'];
-			if ($max < 256 || $max > 128000) {
-				throw new AppException($this->l->t('Invalid input.'));
-			}
-			$this->set($userId, 'max_tokens', (string)$max);
-		}
-		if (isset($values['instructions'])) {
-			$text = trim((string)$values['instructions']);
-			if (mb_strlen($text) > 8000) {
-				throw new AppException($this->l->t('The text is too long.'));
-			}
-			$this->set($userId, 'instructions', $text);
+			$clean['max_tokens'] = [(string)$this->admin->maxTokens((int)$values['maxTokens']), (string)$this->admin->number('maxTokens')];
 		}
 		if (isset($values['folder'])) {
-			$folder = trim((string)$values['folder'], "/ \t\n");
-			if ($folder === '' || strlen($folder) > 200 || in_array('..', explode('/', $folder), true)) {
-				throw new AppException($this->l->t('Invalid input.'));
+			$clean['folder'] = [$this->admin->folder((string)$values['folder']), $this->admin->text('folder')];
+		}
+		if (isset($values['instructions']) && $this->admin->isOn('userInstructions')) {
+			$clean['instructions'] = [$this->admin->instructionText((string)$values['instructions']), ''];
+		}
+		foreach ($clean as $key => [$value, $default]) {
+			// Entspricht der Wert der Vorgabe, nichts speichern. Sonst käme eine spätere
+			// Änderung der Vorgabe bei diesem Nutzer nie an.
+			if ($value === $default) {
+				$this->config->deleteUserConfig($userId, Application::APP_ID, $key);
+			} else {
+				$this->set($userId, $key, $value);
 			}
-			$this->set($userId, 'folder', $folder);
 		}
 	}
 
 	public function modelId(string $model): string {
-		$model = trim($model);
-		if (preg_match('#^[\w.:/+-]{1,128}$#', $model) !== 1) {
-			throw new AppException($this->l->t('Invalid input.'));
-		}
-		return $model;
+		return $this->admin->modelId($model);
 	}
 
 	private function readKey(string $userId): string {

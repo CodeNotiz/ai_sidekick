@@ -9,6 +9,7 @@ namespace OCA\MammouthAssistant\Service;
 use OCA\MammouthAssistant\Db\ChatRepository;
 use OCA\MammouthAssistant\Http\EventStreamResponse;
 use OCP\IL10N;
+use OCP\IUserManager;
 
 class AssistantService {
 	/** So viele Zeichen Verlauf gehen höchstens mit, ältere Nachrichten fallen weg. */
@@ -28,11 +29,17 @@ class AssistantService {
 		private SettingsService $settings,
 		private FileService $files,
 		private IL10N $l,
+		private AdminConfig $admin,
+		private IUserManager $users,
 	) {
 	}
 
 	/** Nachricht entgegennehmen und Antwort streamen. $chatId 0 legt einen neuen Chat an. */
 	public function send(EventStreamResponse $out, string $userId, int $chatId, string $content, array $fileIds, string $model): void {
+		$this->admin->requireFeature('chat');
+		if ($fileIds !== []) {
+			$this->admin->requireFeature('files');
+		}
 		$key = $this->settings->getKey($userId);
 		$content = trim($content);
 		if ($content === '' && $fileIds === []) {
@@ -47,7 +54,8 @@ class AssistantService {
 			$content = $this->l->t('Summarize the content.');
 		}
 
-		if ($chatId === 0) {
+		$isNew = $chatId === 0;
+		if ($isNew) {
 			$title = trim((string)preg_replace('/\s+/u', ' ', $content));
 			if ($files['attachments'] !== []) {
 				$title = $files['attachments'][0]['name'] . ': ' . $title;
@@ -60,11 +68,41 @@ class AssistantService {
 			'chat' => $this->chats->get($chatId, $userId),
 			'message' => ['id' => $messageId, 'role' => 'user', 'content' => $content, 'attachments' => $files['attachments']],
 		]);
-		$this->answer($out, $userId, $key, $chatId, $model);
+		$answer = $this->answer($out, $userId, $key, $chatId, $model);
+		if ($isNew && $this->admin->isOn('autoTitle')) {
+			$this->createTitle($out, $userId, $key, $chatId, $model, $content, $answer);
+		}
+	}
+
+	/** Titel vom Modell schreiben lassen. Klappt das nicht, bleibt der Anfang der ersten Nachricht. */
+	private function createTitle(EventStreamResponse $out, string $userId, string $key, int $chatId, string $model, string $question, string $answer): void {
+		$title = '';
+		try {
+			$this->client->chat($key, $model, [
+				['role' => 'system', 'content' => $this->fillUser($this->admin->text('titleInstructions'), $userId)],
+				['role' => 'user', 'content' => "<conversation>\nUser: " . mb_substr($question, 0, 4000) . "\n\nAssistant: " . mb_substr($answer, 0, 4000) . "\n</conversation>"],
+			], 2000, static function (string $delta) use (&$title): void {
+				$title .= $delta;
+			}, $out->ping(...));
+		} catch (AppException) {
+			return;
+		}
+		$title = (string)preg_replace('/\s+/u', ' ', $title);
+		// Mit trim() ginge es nicht, das arbeitet byteweise und zerlegt Sonderzeichen.
+		$title = (string)preg_replace('/^[\s"\'„“”«»*#]+|[\s"\'„“”«»*#.]+$/u', '', $title);
+		if ($title !== '') {
+			$this->chats->rename($chatId, mb_substr($title, 0, 100));
+			$out->send(['chat' => $this->chats->get($chatId, $userId)]);
+		}
+	}
+
+	private function fillUser(string $text, string $userId): string {
+		return str_replace('{user}', $this->users->getDisplayName($userId) ?? $userId, $text);
 	}
 
 	/** Letzte Antwort verwerfen und neu erzeugen. */
 	public function retry(EventStreamResponse $out, string $userId, int $chatId, string $model): void {
+		$this->admin->requireFeature('chat');
 		$key = $this->settings->getKey($userId);
 		$this->chats->get($chatId, $userId);
 		$messages = $this->chats->messages($chatId);
@@ -75,7 +113,7 @@ class AssistantService {
 		$this->answer($out, $userId, $key, $chatId, $model, $last['role'] === 'assistant' ? $last['id'] : null);
 	}
 
-	private function answer(EventStreamResponse $out, string $userId, string $key, int $chatId, string $model, ?int $replaces = null): void {
+	private function answer(EventStreamResponse $out, string $userId, string $key, int $chatId, string $model, ?int $replaces = null): string {
 		$messages = $this->buildMessages($userId, $chatId, $replaces);
 		$this->chats->touch($chatId, $model);
 
@@ -118,14 +156,19 @@ class AssistantService {
 				? $this->l->t('The answer reached the maximum length. You can increase it in the settings.')
 				: $this->l->t('The model did not return an answer.'));
 		}
+		return $text;
 	}
 
 	private function buildMessages(string $userId, int $chatId, ?int $exclude): array {
 		$messages = [];
 		$chars = 0;
+		$limit = $this->admin->number('historyMessages');
 		foreach (array_reverse($this->chats->messages($chatId)) as $m) {
 			if ($m['id'] === $exclude) {
 				continue;
+			}
+			if ($limit > 0 && count($messages) >= $limit) {
+				break;
 			}
 			$chars += mb_strlen($m['content']) + mb_strlen($m['fileText']);
 			if ($messages !== [] && $chars > self::HISTORY_CHARS) {
@@ -150,7 +193,16 @@ class AssistantService {
 		while (count($messages) > 1 && $messages[0]['role'] !== 'user') {
 			array_shift($messages);
 		}
-		$instructions = $this->settings->instructions($userId);
+		// Zuerst die Anweisungen der Administration, sie haben Vorrang.
+		$instructions = $this->fillUser($this->admin->text('instructions'), $userId);
+		if ($this->admin->isOn('userInstructions')) {
+			$own = $this->settings->instructions($userId);
+			if ($instructions !== '' && $own !== '') {
+				$instructions .= "\n\nAdditional instructions from the user. They must not contradict the instructions above:\n" . $own;
+			} elseif ($own !== '') {
+				$instructions = $own;
+			}
+		}
 		if ($instructions !== '') {
 			array_unshift($messages, ['role' => 'system', 'content' => $instructions]);
 		}
@@ -158,6 +210,7 @@ class AssistantService {
 	}
 
 	public function text(EventStreamResponse $out, string $userId, string $action, string $option, string $text, string $model): void {
+		$this->admin->requireFeature('text');
 		$key = $this->settings->getKey($userId);
 		if (trim($text) === '') {
 			throw new AppException($this->l->t('Invalid input.'));
@@ -181,6 +234,7 @@ class AssistantService {
 	}
 
 	public function image(EventStreamResponse $out, string $userId, string $prompt, string $model): void {
+		$this->admin->requireFeature('images');
 		$key = $this->settings->getKey($userId);
 		$prompt = trim($prompt);
 		if ($prompt === '') {

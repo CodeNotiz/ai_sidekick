@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace OCA\MammouthAssistant\Listener;
 
 use OCA\MammouthAssistant\AppInfo\Application;
+use OCA\MammouthAssistant\Service\AdminConfig;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -22,6 +23,7 @@ use OCP\Util;
 class LoadHeaderScriptListener implements IEventListener {
 	public function __construct(
 		private IAppManager $appManager,
+		private AdminConfig $admin,
 	) {
 	}
 
@@ -29,7 +31,8 @@ class LoadHeaderScriptListener implements IEventListener {
 		if ($event instanceof BeforeTemplateRenderedEvent
 			&& $event->isLoggedIn()
 			&& $event->getResponse()->getRenderAs() === TemplateResponse::RENDER_AS_USER
-			&& $this->appManager->isEnabledForUser(Application::APP_ID)) {
+			&& $this->appManager->isEnabledForUser(Application::APP_ID)
+			&& $this->admin->isOn('header')) {
 			Util::addScript(Application::APP_ID, Application::APP_ID . '-header');
 		}
 	}

@@ -81,7 +81,7 @@ sudo -u www-data php occ app:enable mammouth_assistant
 2. Enter your API key. It is checked before it is saved.
 3. Start a chat.
 
-## Settings
+## User settings
 
 Each user has their own settings:
 
@@ -93,7 +93,29 @@ Each user has their own settings:
 | Folder | `Mammouth` | Images go into a subfolder named in the user's language |
 | Custom instructions | empty | Sent with every chat message, not used by the text tools or for images |
 
-Administrators can limit the app to certain groups:
+## Administration
+
+Administrators find the *Mammouth Assistant* section in the administration settings. Changes are saved automatically and apply to all users:
+
+| Setting | Default | Notes |
+|---|---|---|
+| Header icon, chats, file analysis, text tools, images | on | Each can be turned off. Disabled features are blocked on the server too, saved chats stay readable |
+| Default models, answer length and folder | see above | Apply to users who have not chosen their own settings |
+| Instructions for all chats | empty | Take precedence over the users' instructions, `{user}` becomes the display name |
+| Allow users to add their own instructions | on | |
+| Create chat titles automatically | off | Needs an additional request per chat, paid from the credit of the user |
+| Number of recent messages to send | 0 | 0 sends the whole conversation |
+
+There is no shared API key. Every user needs their own.
+
+<details>
+<summary>Screenshot of the administration page</summary>
+
+![Administration settings](docs/screenshots/admin.png)
+
+</details>
+
+You can also limit the app to certain groups:
 
 ```bash
 php occ app:enable mammouth_assistant --groups=staff
