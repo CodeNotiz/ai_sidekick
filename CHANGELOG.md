@@ -2,6 +2,11 @@
 
 [Deutsch](CHANGELOG.de.md) · [Français](CHANGELOG.fr.md)
 
+## 1.4.0 – 2026-12-27
+
+- Templates for frequently used instructions: create your own and insert them into the message in the chat. Administrators can provide templates for all users
+- Search chats by title and message text, in the app and in the Nextcloud search. Results open at the matching message
+
 ## 1.3.0 – 2026-12-26
 
 - Administrators can choose which models are allowed, separately for chat and text and for images. The restriction is also enforced on the server

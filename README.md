@@ -30,6 +30,8 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 
 - **Chat** with any chat model Mammouth offers. Conversations are saved, answers appear as they are written, and you can stop or regenerate them.
 - **Files:** attach files in the chat or choose *Ask Mammouth* in the Files menu.
+- **Templates:** save instructions you use often and insert them into a message. Administrators can provide templates for everyone.
+- **Search:** find chats by title and message text, in the app or with the Nextcloud search. The content of attached files is not searched.
 - **Text tools:** translate, rewrite, correct and summarize.
 - **Images:** generated images are saved to your Nextcloud and tagged `Generated using AI`.
 - **Costs:** the price of each answer is shown when Mammouth reports it.
@@ -104,6 +106,7 @@ Administrators find the *Mammouth Assistant* section in the administration setti
 | Allowed models | all | Separate lists for chat and text and for images. The default models are always allowed. New Mammouth models have to be added once a list is set |
 | Instructions for all chats | empty | Take precedence over the users' instructions, `{user}` becomes the display name |
 | Allow users to add their own instructions | on | |
+| Templates for all users | none | Up to 50, shown in the chat next to the users' own templates |
 | Create chat titles automatically | off | Needs an additional request per chat, paid from the credit of the user |
 | Number of recent messages to send | 0 | 0 sends the whole conversation |
 

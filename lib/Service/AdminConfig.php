@@ -15,6 +15,8 @@ use OCP\IL10N;
 class AdminConfig {
 	public const MAX_INSTRUCTIONS = 8000;
 
+	private const MAX_TEMPLATES = 50;
+
 	/** Name in der Oberfläche => [Schlüssel in der Datenbank, Vorgabe] */
 	private const SWITCHES = [
 		'header' => ['feature_header', true],
@@ -73,6 +75,26 @@ class AdminConfig {
 		return $allowed === [] || in_array($model, $allowed, true) || $model === $this->text($type === 'image' ? 'imageModel' : 'chatModel');
 	}
 
+	/** @return list<array{title:string, text:string}> Vorlagen für alle Nutzer */
+	public function templates(): array {
+		return $this->config->getValueArray(Application::APP_ID, 'templates', [], lazy: true);
+	}
+
+	/** Prüft eine Vorlagenliste, auch die der Nutzer. */
+	public function cleanTemplates(array $templates): array {
+		if (count($templates) > self::MAX_TEMPLATES) {
+			throw $this->invalid();
+		}
+		return array_map(function (mixed $template): array {
+			$title = is_array($template) ? $template['title'] ?? null : null;
+			$text = is_array($template) ? $template['text'] ?? null : null;
+			if (!is_string($title) || !is_string($text) || trim($title) === '' || trim($text) === '' || mb_strlen(trim($title)) > 100) {
+				throw $this->invalid();
+			}
+			return ['title' => trim($title), 'text' => $this->instructionText($text)];
+		}, array_values($templates));
+	}
+
 	/** @return list<string> */
 	private function list(string $name): array {
 		return $this->config->getValueArray(Application::APP_ID, self::LISTS[$name], []);
@@ -104,6 +126,7 @@ class AdminConfig {
 		foreach (array_keys(self::LISTS) as $name) {
 			$values[$name] = $this->list($name);
 		}
+		$values['templates'] = $this->templates();
 		return $values;
 	}
 
@@ -116,6 +139,11 @@ class AdminConfig {
 					throw $this->invalid();
 				}
 				$clean[$name] = $value;
+			} elseif ($name === 'templates') {
+				if (!is_array($value)) {
+					throw $this->invalid();
+				}
+				$clean[$name] = $this->cleanTemplates($value);
 			} elseif (isset(self::NUMBERS[$name])) {
 				[, , $min, $max] = self::NUMBERS[$name];
 				if (filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]) === false) {
@@ -140,6 +168,7 @@ class AdminConfig {
 		}
 		foreach ($clean as $name => $value) {
 			match (true) {
+				$name === 'templates' => $this->config->setValueArray(Application::APP_ID, 'templates', $value, lazy: true),
 				is_bool($value) => $this->config->setValueBool(Application::APP_ID, self::SWITCHES[$name][0], $value),
 				is_int($value) => $this->config->setValueInt(Application::APP_ID, self::NUMBERS[$name][0], $value),
 				is_array($value) => $this->config->setValueArray(Application::APP_ID, self::LISTS[$name], $value),

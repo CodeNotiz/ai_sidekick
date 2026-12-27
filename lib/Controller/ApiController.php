@@ -88,12 +88,33 @@ class ApiController extends Controller {
 		return $this->respond(fn (): array => $this->client->usage($this->settings->getKey($this->userId)));
 	}
 
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/templates')]
+	public function templates(): DataResponse {
+		return $this->respond(fn (): array => $this->settings->templates($this->userId));
+	}
+
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/templates')]
+	public function saveTemplates(array $templates): DataResponse {
+		return $this->respond(function () use ($templates): array {
+			$this->settings->setTemplates($this->userId, $templates);
+			return $this->settings->templates($this->userId);
+		});
+	}
+
 	// Chats
 
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/api/chats')]
 	public function listChats(): DataResponse {
 		return $this->respond(fn (): array => $this->chats->listForUser($this->userId));
+	}
+
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/search')]
+	public function searchChats(string $query = ''): DataResponse {
+		return $this->respond(fn (): array => $this->chats->search($this->userId, $query));
 	}
 
 	#[NoAdminRequired]

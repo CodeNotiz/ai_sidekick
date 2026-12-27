@@ -10,6 +10,7 @@ export const store = reactive({
 	models: { chat: [], image: [] },
 	modelsError: '',
 	chats: [],
+	templates: { own: [], shared: [] },
 })
 
 export async function loadModels() {
@@ -27,6 +28,14 @@ export async function loadModels() {
 
 export async function loadChats() {
 	store.chats = await api.get('/chats')
+}
+
+export async function loadTemplates() {
+	store.templates = await api.get('/templates')
+}
+
+export async function saveTemplates(templates) {
+	store.templates = await api.put('/templates', { templates })
 }
 
 export function upsertChat(chat) {

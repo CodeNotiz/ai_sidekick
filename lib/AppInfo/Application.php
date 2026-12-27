@@ -10,6 +10,7 @@ use OCA\Files\Event\LoadAdditionalScriptsEvent;
 use OCA\MammouthAssistant\Listener\LoadFilesScriptListener;
 use OCA\MammouthAssistant\Listener\LoadHeaderScriptListener;
 use OCA\MammouthAssistant\Listener\UserDeletedListener;
+use OCA\MammouthAssistant\Search\ChatSearchProvider;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -27,6 +28,7 @@ class Application extends App implements IBootstrap {
 	public function register(IRegistrationContext $context): void {
 		$context->registerEventListener(LoadAdditionalScriptsEvent::class, LoadFilesScriptListener::class);
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, LoadHeaderScriptListener::class);
+		$context->registerSearchProvider(ChatSearchProvider::class);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedListener::class);
 	}
 

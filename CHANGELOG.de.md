@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · [Français](CHANGELOG.fr.md)
 
+## 1.4.0 – 2026-12-27
+
+- Vorlagen für häufig genutzte Anweisungen: eigene anlegen und im Chat in die Nachricht einfügen. Administratoren können Vorlagen für alle bereitstellen
+- Chats nach Titel und Nachrichtentext durchsuchen, in der App und über die Nextcloud-Suche. Treffer öffnen sich an der passenden Nachricht
+
 ## 1.3.0 – 2026-12-26
 
 - Administratoren können festlegen, welche Modelle erlaubt sind, getrennt für Chat und Texte sowie für Bilder. Die Sperre gilt auch auf dem Server

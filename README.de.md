@@ -30,6 +30,8 @@ Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die Op
 
 - **Chat** mit allen Chat-Modellen, die Mammouth anbietet. Verläufe werden gespeichert, Antworten erscheinen schon beim Schreiben und lassen sich stoppen oder neu erzeugen.
 - **Dateien:** im Chat anhängen oder in der Dateien-App *Mammouth fragen* wählen.
+- **Vorlagen:** häufig genutzte Anweisungen speichern und in eine Nachricht einfügen. Administratoren können Vorlagen für alle bereitstellen.
+- **Suche:** Chats nach Titel und Nachrichtentext finden, in der App oder über die Nextcloud-Suche. Der Inhalt angehängter Dateien wird nicht durchsucht.
 - **Textwerkzeuge:** übersetzen, umschreiben, korrigieren und zusammenfassen.
 - **Bilder:** Erzeugte Bilder landen in deiner Nextcloud und bekommen das Tag `Generated using AI`.
 - **Kosten:** Der Preis jeder Antwort wird angezeigt, sofern Mammouth ihn mitliefert.
@@ -104,6 +106,7 @@ Administratoren finden in den Verwaltungseinstellungen den Bereich *Mammouth-Ass
 | Erlaubte Modelle | alle | Getrennt für Chat und Texte sowie für Bilder. Die Vorgabemodelle sind immer erlaubt. Ist eine Liste gesetzt, müssen neue Modelle von Mammouth dort ergänzt werden |
 | Anweisungen für alle Chats | leer | Haben Vorrang vor denen der Nutzer, `{user}` wird zum Anzeigenamen |
 | Nutzern eigene Anweisungen erlauben | an | |
+| Vorlagen für alle Nutzer | keine | Bis zu 50, sie stehen im Chat neben den eigenen Vorlagen der Nutzer |
 | Chat-Titel automatisch erstellen | aus | Braucht pro Chat eine zusätzliche Anfrage vom Guthaben des Nutzers |
 | Anzahl der letzten Nachrichten | 0 | 0 schickt den ganzen Verlauf mit |
 

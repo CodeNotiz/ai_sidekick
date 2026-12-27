@@ -35,6 +35,71 @@ class ChatRepository {
 		return array_map(self::chatRow(...), $rows);
 	}
 
+	/**
+	 * Jedes Wort muss im Titel oder in derselben Nachricht vorkommen. Der Text
+	 * angehängter Dateien wird nicht durchsucht.
+	 *
+	 * @return list<array> Chats mit Textausschnitt und der Nummer der gefundenen Nachricht
+	 */
+	public function search(string $userId, string $term, int $limit = 50, int $offset = 0): array {
+		$words = array_slice(preg_split('/\s+/u', mb_substr($term, 0, 200), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 10);
+		if ($words === []) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('c.id', 'c.title', 'c.model', 'c.updated_at')
+			->selectAlias($qb->func()->min('m.id'), 'message_id')
+			->from('mammouth_chats', 'c')
+			->leftJoin('c', 'mammouth_messages', 'm', $qb->expr()->eq('m.chat_id', 'c.id'))
+			->where($qb->expr()->eq('c.user_id', $qb->createNamedParameter($userId)))
+			->groupBy('c.id', 'c.title', 'c.model', 'c.updated_at')
+			->orderBy('c.updated_at', 'DESC')->addOrderBy('c.id', 'DESC')
+			->setMaxResults($limit)->setFirstResult($offset);
+		foreach ($words as $word) {
+			$pattern = $qb->createNamedParameter('%' . $this->db->escapeLikeParameter($word) . '%');
+			$qb->andWhere($qb->expr()->orX($qb->expr()->iLike('c.title', $pattern), $qb->expr()->iLike('m.content', $pattern)));
+		}
+		$result = $qb->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+		$texts = $this->contents(array_map(intval(...), array_filter(array_column($rows, 'message_id'))));
+
+		return array_map(static function (array $row) use ($texts, $words): array {
+			$snippet = self::snippet($texts[(int)$row['message_id']] ?? '', $words);
+			return self::chatRow($row) + ['snippet' => $snippet, 'messageId' => $snippet === '' ? 0 : (int)$row['message_id']];
+		}, $rows);
+	}
+
+	/** @return array<int, string> Nummer => Text */
+	private function contents(array $messageIds): array {
+		if ($messageIds === []) {
+			return [];
+		}
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'content')->from('mammouth_messages')
+			->where($qb->expr()->in('id', $qb->createNamedParameter($messageIds, IQueryBuilder::PARAM_INT_ARRAY)));
+		$result = $qb->executeQuery();
+		$texts = [];
+		while ($row = $result->fetch()) {
+			$texts[(int)$row['id']] = (string)$row['content'];
+		}
+		$result->closeCursor();
+		return $texts;
+	}
+
+	/** Leer, wenn keines der Wörter im Text steht, der Treffer also nur im Titel liegt. */
+	private static function snippet(string $text, array $words): string {
+		$text = trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+		foreach ($words as $word) {
+			$at = mb_stripos($text, $word);
+			if ($at !== false) {
+				$from = max(0, $at - 30);
+				return ($from > 0 ? '…' : '') . mb_substr($text, $from, 120) . (mb_strlen($text) > $from + 120 ? '…' : '');
+			}
+		}
+		return '';
+	}
+
 	public function get(int $chatId, string $userId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'title', 'model', 'updated_at')->from('mammouth_chats')

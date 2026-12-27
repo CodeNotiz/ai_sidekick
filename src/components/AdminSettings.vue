@@ -50,6 +50,10 @@
 				</div>
 			</div>
 		</NcSettingsSection>
+
+		<NcSettingsSection :name="tr('Templates for all users')" :description="tr('Select a template in the chat to insert its text into the message.')">
+			<TemplateEditor :templates="templates" :persist="saveTemplates" />
+		</NcSettingsSection>
 	</div>
 </template>
 
@@ -66,12 +70,16 @@ import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import ModelSelect from './ModelSelect.vue'
+import TemplateEditor from './TemplateEditor.vue'
 import { api } from '../api.js'
 import { tr } from '../l10n.js'
 import { store } from '../store.js'
 
 const appUrl = window.location.origin + generateUrl('/apps/mammouth_assistant/')
-const values = reactive(loadState('mammouth_assistant', 'admin'))
+// Vorlagen speichert ihr eigenes Formular, nicht die Automatik für die übrigen Werte.
+const { templates: initialTemplates, ...initialValues } = loadState('mammouth_assistant', 'admin')
+const templates = ref(initialTemplates)
+const values = reactive(initialValues)
 const modelsFailed = ref(false)
 let saved = { ...values }
 let timer = 0
@@ -92,6 +100,10 @@ watch(values, () => {
 	clearTimeout(timer)
 	timer = setTimeout(() => { queue = queue.then(save) }, instant ? 0 : 1000)
 })
+
+async function saveTemplates(list) {
+	templates.value = (await api.put('/admin', { values: { templates: list } })).templates
+}
 
 async function save() {
 	const changed = Object.fromEntries(Object.entries(values).filter(([key, value]) => String(value) !== String(saved[key])))

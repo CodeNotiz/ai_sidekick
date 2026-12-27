@@ -73,6 +73,18 @@ class SettingsService {
 		return $this->get($userId, 'folder', $this->admin->text('folder'));
 	}
 
+	/** @return array{own:list<array>, shared:list<array>} */
+	public function templates(string $userId): array {
+		return [
+			'own' => $this->config->getValueArray($userId, Application::APP_ID, 'templates', [], lazy: true),
+			'shared' => $this->admin->templates(),
+		];
+	}
+
+	public function setTemplates(string $userId, array $templates): void {
+		$this->config->setValueArray($userId, Application::APP_ID, 'templates', $this->admin->cleanTemplates($templates), lazy: true);
+	}
+
 	/**
 	 * Der Unterordner heißt in der Sprache des Nutzers und bleibt danach so,
 	 * auch wenn er die Sprache wechselt. Version 1.0.0 nannte ihn immer „Bilder“.

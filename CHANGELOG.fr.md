@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
+## 1.4.0 – 2026-12-27
+
+- Modèles de texte pour les instructions fréquentes : créez les vôtres et insérez-les dans le message. Les administrateurs peuvent en proposer à tous les utilisateurs
+- Recherche dans les titres et les messages des discussions, dans l'application et dans la recherche de Nextcloud. Les résultats s'ouvrent au message correspondant
+
 ## 1.3.0 – 2026-12-26
 
 - Les administrateurs peuvent définir les modèles autorisés, séparément pour les discussions et les textes et pour les images. La restriction s'applique aussi sur le serveur

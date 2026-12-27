@@ -30,6 +30,8 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 
 - **Discussions** avec tous les modèles de chat proposés par Mammouth. Les conversations sont enregistrées, les réponses s'affichent au fur et à mesure et peuvent être arrêtées ou régénérées.
 - **Fichiers :** joignez des fichiers à la discussion ou choisissez *Demander à Mammouth* dans le menu des fichiers.
+- **Modèles de texte :** enregistrez les instructions que vous utilisez souvent et insérez-les dans un message. Les administrateurs peuvent en proposer à tous.
+- **Recherche :** retrouvez une discussion par son titre ou le texte de ses messages, dans l'application ou avec la recherche de Nextcloud. Le contenu des fichiers joints n'est pas pris en compte.
 - **Outils de texte :** traduire, reformuler, corriger et résumer.
 - **Images :** les images générées sont enregistrées dans votre Nextcloud avec l'étiquette `Generated using AI`.
 - **Coûts :** le prix de chaque réponse est affiché lorsque Mammouth le communique.
@@ -104,6 +106,7 @@ Les administrateurs trouvent la section *Assistant Mammouth* dans les paramètre
 | Modèles autorisés | tous | Listes distinctes pour les discussions et les textes, et pour les images. Les modèles par défaut sont toujours autorisés. Dès qu'une liste est définie, les nouveaux modèles de Mammouth doivent y être ajoutés |
 | Instructions pour toutes les discussions | vide | Priment sur les instructions des utilisateurs, `{user}` est remplacé par le nom affiché |
 | Autoriser les utilisateurs à ajouter leurs propres instructions | activé | |
+| Modèles de texte pour tous les utilisateurs | aucun | Jusqu'à 50, affichés dans la discussion à côté des modèles de texte personnels |
 | Créer automatiquement les titres des discussions | désactivé | Nécessite une requête supplémentaire par discussion, prélevée sur le crédit de l'utilisateur |
 | Nombre de messages récents à envoyer | 0 | 0 envoie toute la conversation |
 

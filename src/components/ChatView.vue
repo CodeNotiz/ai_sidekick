@@ -15,7 +15,7 @@
 				</template>
 			</NcEmptyContent>
 			<ol v-else class="chat__messages">
-				<li v-for="message in messages" :key="message.key ?? message.id" class="message" :class="'message--' + message.role">
+				<li v-for="message in messages" :key="message.key ?? message.id" class="message" :class="['message--' + message.role, { 'message--found': messageId && message.id === messageId }]">
 					<span class="hidden-visually">{{ message.role === 'user' ? tr('You') : 'Mammouth' }}</span>
 					<ul v-if="message.attachments?.length" class="message__files">
 						<li v-for="file in message.attachments" :key="file.fileId">
@@ -72,6 +72,23 @@
 				<NcButton v-if="features.files" variant="tertiary" :aria-label="tr('Attach files')" :title="tr('Attach files')" @click="pick">
 					<template #icon><NcIconSvgWrapper :path="mdiPaperclip" /></template>
 				</NcButton>
+				<NcActions :aria-label="tr('Templates')" :title="tr('Templates')" forceMenu>
+					<template #icon><NcIconSvgWrapper :path="mdiTextBoxMultipleOutline" /></template>
+					<NcActionButton v-for="(template, index) in store.templates.own" :key="'own' + index" closeAfterClick @click="insert(template.text)">
+						<template #icon><NcIconSvgWrapper :path="mdiTextBoxOutline" /></template>
+						{{ template.title }}
+					</NcActionButton>
+					<NcActionCaption v-if="store.templates.shared.length" :name="tr('Templates for all users')" />
+					<NcActionButton v-for="(template, index) in store.templates.shared" :key="'shared' + index" closeAfterClick @click="insert(template.text)">
+						<template #icon><NcIconSvgWrapper :path="mdiTextBoxOutline" /></template>
+						{{ template.title }}
+					</NcActionButton>
+					<NcActionSeparator v-if="store.templates.own.length || store.templates.shared.length" />
+					<NcActionButton closeAfterClick @click="manageTemplates">
+						<template #icon><NcIconSvgWrapper :path="mdiPencilOutline" /></template>
+						{{ tr('Manage templates') }}
+					</NcActionButton>
+				</NcActions>
 				<ModelSelect v-model="model" />
 				<NcButton v-if="busy" class="composer__send" variant="secondary" :aria-label="tr('Stop')" :title="tr('Stop')" @click="stop">
 					<template #icon><NcIconSvgWrapper :path="mdiStop" /></template>
@@ -81,15 +98,25 @@
 				</NcButton>
 			</div>
 		</form>
+
+		<NcDialog v-if="templatesOpen" :name="tr('Templates')" size="normal" :open="true" @update:open="templatesOpen = false">
+			<p class="templates-hint">{{ tr('Select a template in the chat to insert its text into the message.') }}</p>
+			<TemplateEditor class="templates-editor" :templates="store.templates.own" :persist="saveTemplates" />
+		</NcDialog>
 	</div>
 </template>
 
 <script setup>
-import { mdiArrowUp, mdiClose, mdiContentCopy, mdiContentSaveOutline, mdiPaperclip, mdiRefresh, mdiStop } from '@mdi/js'
+import { mdiArrowUp, mdiClose, mdiContentCopy, mdiContentSaveOutline, mdiPaperclip, mdiPencilOutline, mdiRefresh, mdiStop, mdiTextBoxMultipleOutline, mdiTextBoxOutline } from '@mdi/js'
 import { getFilePickerBuilder, showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import NcActionButton from '@nextcloud/vue/components/NcActionButton'
+import NcActionCaption from '@nextcloud/vue/components/NcActionCaption'
+import NcActions from '@nextcloud/vue/components/NcActions'
+import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -97,14 +124,17 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
 import MammouthLogo from './MammouthLogo.vue'
 import ModelSelect from './ModelSelect.vue'
+import TemplateEditor from './TemplateEditor.vue'
 import { api } from '../api.js'
 import { isSupported, MAX_FILES } from '../filetypes.js'
 import { tr } from '../l10n.js'
-import { formatCost, store, upsertChat } from '../store.js'
+import { formatCost, loadTemplates, saveTemplates, store, upsertChat } from '../store.js'
 import { copy, save } from '../actions.js'
 
 const props = defineProps({
 	chatId: { type: Number, default: 0 },
+	/** Nachricht aus einem Suchtreffer, zu ihr wird gescrollt. */
+	messageId: { type: Number, default: 0 },
 	initialFiles: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['created'])
@@ -129,6 +159,7 @@ const canRetry = ref(false)
 const waitText = ref('')
 const scroller = ref(null)
 const input = ref(null)
+const templatesOpen = ref(false)
 let controller = null
 let follow = true
 
@@ -155,7 +186,14 @@ async function load() {
 	} finally {
 		loading.value = false
 	}
-	toBottom(true)
+	await nextTick()
+	const found = scroller.value?.querySelector('.message--found')
+	if (found) {
+		follow = false
+		found.scrollIntoView({ block: 'center' })
+	} else {
+		toBottom(true)
+	}
 }
 
 /** Einem offenen Dialog nicht den Fokus wegnehmen. */
@@ -187,6 +225,28 @@ function resize() {
 	}
 	el.style.height = 'auto'
 	el.style.height = Math.min(el.scrollHeight, 240) + 'px'
+}
+
+/** Vorlage an der Schreibmarke einfügen, vorhandener Text bleibt stehen. */
+async function insert(text) {
+	const { selectionStart: start, selectionEnd: end } = input.value
+	draft.value = draft.value.slice(0, start) + text + draft.value.slice(end)
+	await nextTick()
+	resize()
+	// Das Menü gibt den Fokus beim Schließen an seinen Knopf zurück, deshalb erst danach.
+	setTimeout(() => {
+		input.value?.focus()
+		input.value?.setSelectionRange(start + text.length, start + text.length)
+	}, 150)
+}
+
+async function manageTemplates() {
+	try {
+		await loadTemplates() // Stand aus anderen Fenstern nicht überschreiben
+		templatesOpen.value = true
+	} catch (e) {
+		showError(e.message)
+	}
 }
 
 function onEnter(event) {
@@ -370,6 +430,9 @@ const fileUrl = (fileId) => generateUrl('/f/{fileId}', { fileId })
 	align-self: flex-end;
 	max-width: 85%;
 }
+.message--found { outline: 2px solid var(--color-primary-element); outline-offset: 6px; border-radius: var(--border-radius-large); }
+.templates-hint { color: var(--color-text-maxcontrast); margin-bottom: 12px; }
+.templates-editor { padding-bottom: 16px; }
 .message__bubble {
 	background: var(--color-primary-element-light);
 	color: var(--color-primary-element-light-text);
