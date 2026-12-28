@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Der Assistent im Fenster über einer anderen Seite: nur der Inhalt, ohne Kopfleiste und Rand. */
+body {
+	--header-height: 0px !important;
+	--body-container-margin: 0px !important;
+	--body-container-radius: 0px !important;
+	--body-height: 100dvh !important;
+	background: var(--color-main-background) !important;
+}
+#header { display: none !important; }

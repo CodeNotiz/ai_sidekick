@@ -2,6 +2,17 @@
 
 [Deutsch](CHANGELOG.de.md) · [Français](CHANGELOG.fr.md)
 
+## 1.6.0 – 2026-12-28
+
+- The assistant can search your calendars, contacts and files while answering, and read text files, PDF and office documents. You choose the data in the chat, everything is off at first. The access is read-only
+- Answers show what was looked up. Each round of lookups is one additional request, the displayed cost includes all of them
+- Administrators can turn the access off
+
+## 1.5.0 – 2026-12-28
+
+- Clicking the Mammouth icon opens the assistant as a window on top of the current page, and so does *Ask Mammouth* in the Files menu. Answers continue while the window is closed
+- Events from an answer can be added to a Nextcloud calendar after you have checked them. This needs one additional request, paid from the user's credit. Administrators can turn the feature off
+
 ## 1.4.0 – 2026-12-27
 
 - Templates for frequently used instructions: create your own and insert them into the message in the chat. Administrators can provide templates for all users

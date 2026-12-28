@@ -33,7 +33,7 @@
 						</template>
 					</NcAppNavigationItem>
 					<li v-if="chat.snippet" class="snippet">
-						<a :href="'#/' + chatPath(chat)">{{ chat.snippet }}</a>
+						<a :href="'#/' + chatPath(chat)" @click.prevent="go(chatPath(chat))">{{ chat.snippet }}</a>
 					</li>
 				</template>
 			</template>
@@ -144,6 +144,9 @@ function go(path) {
 	const target = '#/' + path
 	if (window.location.hash === target) {
 		readHash()
+	} else if (window.parent !== window) {
+		// Im Fenster soll „Zurück“ die Seite darunter meinen, nicht den Chat.
+		window.location.replace(target)
 	} else {
 		window.location.hash = target
 	}

@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace OCA\MammouthAssistant\Service;
 
 use OCA\MammouthAssistant\AppInfo\Application;
+use OCA\MammouthAssistant\Tools\ToolService;
+use OCA\MammouthAssistant\Tools\ToolSource;
 use OCP\AppFramework\Http;
 use OCP\Config\IUserConfig;
 use OCP\IL10N;
@@ -19,6 +21,7 @@ class SettingsService {
 		private IL10N $l,
 		private FileService $files,
 		private AdminConfig $admin,
+		private ToolService $tools,
 	) {
 	}
 
@@ -50,6 +53,10 @@ class SettingsService {
 
 	public function allowedOr(string $type, string $model, string $default): string {
 		return $model !== '' && $this->admin->isModelAllowed($type, $model) ? $model : $default;
+	}
+
+	public function requireFeature(string $name): void {
+		$this->admin->requireFeature($name);
 	}
 
 	/** Prüft auch auf dem Server, nicht nur über die Auswahlliste. */
@@ -113,6 +120,8 @@ class SettingsService {
 			'folder' => $this->folder($userId),
 			'imageFolder' => $this->imageFolder($userId),
 			'features' => $this->admin->features(),
+			'sources' => array_keys($this->tools->sources($userId, $this->config->getValueArray($userId, Application::APP_ID, 'tool_sources', []))),
+			'allSources' => array_values(array_map(static fn (ToolSource $source): array => ['id' => $source->getId(), 'name' => $source->getName()], $this->tools->sources($userId))),
 		];
 	}
 
@@ -131,6 +140,9 @@ class SettingsService {
 		}
 		if (isset($values['instructions']) && $this->admin->isOn('userInstructions')) {
 			$clean['instructions'] = [$this->admin->instructionText((string)$values['instructions']), ''];
+		}
+		if (is_array($values['sources'] ?? null)) {
+			$this->config->setValueArray($userId, Application::APP_ID, 'tool_sources', array_keys($this->tools->sources($userId, $values['sources'])));
 		}
 		foreach ($clean as $key => [$value, $default]) {
 			// Entspricht der Wert der Vorgabe, nichts speichern. Sonst käme eine spätere

@@ -32,6 +32,9 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 - **Files:** attach files in the chat or choose *Ask Mammouth* in the Files menu.
 - **Templates:** save instructions you use often and insert them into a message. Administrators can provide templates for everyone.
 - **Search:** find chats by title and message text, in the app or with the Nextcloud search. The content of attached files is not searched.
+- **Access to Nextcloud:** if you allow it, the assistant looks up events, contacts and files itself while answering. You choose which data it may search, and the answer shows what it looked up. It can only read, not change anything.
+- **Calendar:** find the events in an answer, check them and add them to a Nextcloud calendar. Nothing is added without your confirmation, and nobody is invited.
+- **Opens as a window** on top of the current page, so you do not have to leave your files or settings.
 - **Text tools:** translate, rewrite, correct and summarize.
 - **Images:** generated images are saved to your Nextcloud and tagged `Generated using AI`.
 - **Costs:** the price of each answer is shown when Mammouth reports it.
@@ -42,6 +45,13 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 <summary>Screenshot of the text tools</summary>
 
 ![Translating a text, sample content](docs/screenshots/text.png)
+
+</details>
+
+<details>
+<summary>Screenshot of the window</summary>
+
+![Assistant as a window over the Files app, sample content](docs/screenshots/window.png)
 
 </details>
 
@@ -79,7 +89,7 @@ sudo -u www-data php occ app:enable mammouth_assistant
 
 ## Getting started
 
-1. Click the Mammouth icon in the header, to the left of the bell. The app has no entry in the app menu.
+1. Click the Mammouth icon in the header, to the left of the bell. The app has no entry in the app menu. The assistant opens as a window on top of the current page. The button next to the close button opens it as a full page.
 2. Enter your API key. It is checked before it is saved.
 3. Start a chat.
 
@@ -101,7 +111,7 @@ Administrators find the *Mammouth Assistant* section in the administration setti
 
 | Setting | Default | Notes |
 |---|---|---|
-| Header icon, chats, file analysis, text tools, images | on | Each can be turned off. Disabled features are blocked on the server too, saved chats stay readable |
+| Header icon, chats, file analysis, text tools, images, calendar, access to Nextcloud | on | Each can be turned off. Disabled features are blocked on the server too, saved chats stay readable |
 | Default models, answer length and folder | see above | Apply to users who have not chosen their own settings |
 | Allowed models | all | Separate lists for chat and text and for images. The default models are always allowed. New Mammouth models have to be added once a list is set |
 | Instructions for all chats | empty | Take precedence over the users' instructions, `{user}` becomes the display name |
@@ -140,6 +150,7 @@ Up to 10 files per message, 25 MB each. Only the first 300,000 characters of a v
 ## Privacy
 
 - Messages, the chat history and attached files are sent to `api.mammouth.ai` for processing.
+- With *Access to Nextcloud*, search results and file contents from the selected areas are also sent to `api.mammouth.ai`. The access is off until a user turns it on, and it covers only data that this user can open. The directory of Nextcloud users is not searched.
 - The API key is stored encrypted and is never sent back to the browser in full.
 - Chats are stored **unencrypted** in the Nextcloud database. They are removed when the user account is deleted.
 - Files shared without download permission cannot be sent to Mammouth.
@@ -169,6 +180,10 @@ Chats and settings are kept. Delete only the folder and do not use `occ app:remo
 ## Troubleshooting
 
 **The icon is missing from the header.** Reload the page with Ctrl+F5 and check that the app is enabled for your group.
+
+**"This model may not support access to Nextcloud."** Not every model can use tools, and Mammouth does not list which ones do. Choose another model or turn the access off below the message field.
+
+**The window stays empty.** A reverse proxy is probably setting `X-Frame-Options: DENY` or a stricter `Content-Security-Policy`. Nextcloud itself sends `SAMEORIGIN`, which the window needs. The button for the full page always works.
 
 **Answers appear all at once.** A reverse proxy is buffering the response. The app sends `X-Accel-Buffering: no`, which Nginx respects by default. Other proxies may need buffering turned off.
 

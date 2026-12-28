@@ -30,7 +30,7 @@ Jeder Nutzer hinterlegt seinen eigenen Mammouth-API-Schlüssel. Er wird verschl�
 **Datenschutz:** Eingaben und angehängte Dateien werden zur Verarbeitung an Mammouth AI (api.mammouth.ai) übertragen.
 
 Kein offizielles Produkt von Mammouth AI.]]></description>
-	<version>1.4.0</version>
+	<version>1.6.0</version>
 	<licence>agpl</licence>
 	<author>Jörg</author>
 	<namespace>MammouthAssistant</namespace>

@@ -75,15 +75,19 @@ class MammouthClient {
 	 *
 	 * @param callable(string):void $onText neuer Text
 	 * @param callable():void $onWait rund jede Sekunde, solange nichts ankommt
-	 * @return array{model:string, finish:?string, cost:?float}
+	 * @param array $extra weitere Angaben für die Anfrage, zum Beispiel Werkzeuge
+	 * @return array{model:string, finish:?string, cost:?float, toolCalls:list<array>, reasoning:string}
 	 */
-	public function chat(string $key, string $model, array $messages, int $maxTokens, callable $onText, callable $onWait): array {
+	public function chat(string $key, string $model, array $messages, int $maxTokens, callable $onText, callable $onWait, array $extra = []): array {
 		$parser = new SseParser();
 		$raw = '';
 		$result = ['model' => $model, 'finish' => null, 'cost' => null];
 		$gotEvent = false;
+		$calls = [];
+		$places = []; // Nummer im Datenstrom => Platz in $calls
+		$reasoning = '';
 
-		$handle = function (array $event) use (&$result, &$gotEvent, $onText): void {
+		$handle = function (array $event) use (&$result, &$gotEvent, &$calls, &$places, &$reasoning, $onText): void {
 			$gotEvent = true;
 			if (isset($event['error'])) {
 				throw $this->apiError((int)($event['error']['code'] ?? 500), $event);
@@ -92,6 +96,11 @@ class MammouthClient {
 			$text = self::text($choice['delta']['content'] ?? $choice['message']['content'] ?? null);
 			if ($text !== '') {
 				$onText($text);
+			}
+			$part = $choice['delta'] ?? $choice['message'] ?? [];
+			$reasoning .= is_string($part['reasoning_content'] ?? null) ? $part['reasoning_content'] : '';
+			foreach (is_array($part['tool_calls'] ?? null) ? $part['tool_calls'] : [] as $i => $call) {
+				self::mergeToolCall($calls, $places, (int)($call['index'] ?? $i), $call);
 			}
 			$result['finish'] = $choice['finish_reason'] ?? $result['finish'];
 			$result['model'] = is_string($event['model'] ?? null) && $event['model'] !== '' ? $event['model'] : $result['model'];
@@ -106,7 +115,7 @@ class MammouthClient {
 			'max_tokens' => $maxTokens,
 			'stream' => true,
 			'stream_options' => ['include_usage' => true],
-		], static function (string $bytes, int $status) use ($parser, &$raw, $handle): void {
+		] + $extra, static function (string $bytes, int $status) use ($parser, &$raw, $handle): void {
 			if (strlen($raw) < 200_000) {
 				$raw .= $bytes;
 			}
@@ -124,7 +133,32 @@ class MammouthClient {
 			// Einzelne Modelle antworten trotz stream=true in einem Stück.
 			$handle($body);
 		}
-		return $result;
+		return $result + ['toolCalls' => $calls, 'reasoning' => $reasoning];
+	}
+
+	/** Werkzeugaufrufe kommen in Bruchstücken, die Angaben müssen aneinandergehängt werden. */
+	private static function mergeToolCall(array &$calls, array &$places, int $index, array $part): void {
+		$id = is_string($part['id'] ?? null) ? $part['id'] : '';
+		$place = $places[$index] ?? null;
+		// Manche Anbieter geben mehreren Aufrufen dieselbe Nummer.
+		if ($place === null || ($id !== '' && $calls[$place]['id'] !== '' && $calls[$place]['id'] !== $id)) {
+			$place = $places[$index] = count($calls);
+			$calls[] = ['id' => '', 'type' => 'function', 'function' => ['name' => '', 'arguments' => '']];
+		}
+		$function = $part['function'] ?? [];
+		$arguments = $function['arguments'] ?? '';
+		$calls[$place]['id'] = $id ?: $calls[$place]['id'];
+		$calls[$place]['function']['name'] = ($function['name'] ?? '') ?: $calls[$place]['function']['name'];
+		$calls[$place]['function']['arguments'] .= is_string($arguments) ? $arguments : json_encode($arguments);
+		// Google verlangt seine Signaturen beim nächsten Aufruf unverändert zurück.
+		foreach (['provider_specific_fields', 'extra_content'] as $field) {
+			if (is_array($part[$field] ?? null)) {
+				$calls[$place][$field] = array_replace_recursive($calls[$place][$field] ?? [], $part[$field]);
+			}
+			if (is_array($function[$field] ?? null)) {
+				$calls[$place]['function'][$field] = array_replace_recursive($calls[$place]['function'][$field] ?? [], $function[$field]);
+			}
+		}
 	}
 
 	/**
@@ -281,6 +315,9 @@ class MammouthClient {
 			$message .= ' (' . $detail . ')';
 		}
 		$this->logger->debug('Mammouth-Fehler ' . $status, ['app' => Application::APP_ID]);
+		if (in_array($status, [400, 404, 422], true)) {
+			return new RejectedException($message, Http::STATUS_BAD_GATEWAY);
+		}
 		return new AppException($message, $status === 401 ? Http::STATUS_PRECONDITION_FAILED : Http::STATUS_BAD_GATEWAY);
 	}
 

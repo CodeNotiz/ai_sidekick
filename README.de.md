@@ -32,6 +32,9 @@ Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die Op
 - **Dateien:** im Chat anhängen oder in der Dateien-App *Mammouth fragen* wählen.
 - **Vorlagen:** häufig genutzte Anweisungen speichern und in eine Nachricht einfügen. Administratoren können Vorlagen für alle bereitstellen.
 - **Suche:** Chats nach Titel und Nachrichtentext finden, in der App oder über die Nextcloud-Suche. Der Inhalt angehängter Dateien wird nicht durchsucht.
+- **Zugriff auf Nextcloud:** Wenn du es erlaubst, schlägt der Assistent beim Antworten selbst in Terminen, Kontakten und Dateien nach. Du wählst, welche Daten er durchsuchen darf, und die Antwort zeigt, was er nachgesehen hat. Er kann nur lesen, nichts ändern.
+- **Kalender:** Termine in einer Antwort finden, prüfen und in einen Nextcloud-Kalender übernehmen. Ohne Bestätigung wird nichts eingetragen, und niemand wird eingeladen.
+- **Öffnet sich als Fenster** über der aktuellen Seite, du musst Dateien oder Einstellungen also nicht verlassen.
 - **Textwerkzeuge:** übersetzen, umschreiben, korrigieren und zusammenfassen.
 - **Bilder:** Erzeugte Bilder landen in deiner Nextcloud und bekommen das Tag `Generated using AI`.
 - **Kosten:** Der Preis jeder Antwort wird angezeigt, sofern Mammouth ihn mitliefert.
@@ -42,6 +45,13 @@ Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die Op
 <summary>Bildschirmfoto der Textwerkzeuge</summary>
 
 ![Einen Text übersetzen, Beispielinhalt](docs/screenshots/text.png)
+
+</details>
+
+<details>
+<summary>Screenshot des Fensters</summary>
+
+![Assistent als Fenster über der Dateien-App, Beispielinhalt](docs/screenshots/window.png)
 
 </details>
 
@@ -79,7 +89,7 @@ sudo -u www-data php occ app:enable mammouth_assistant
 
 ## Erste Schritte
 
-1. Klick in der Kopfleiste auf das Mammouth-Symbol links neben der Glocke. Im App-Menü gibt es keinen Eintrag.
+1. Klick in der Kopfleiste auf das Mammouth-Symbol links neben der Glocke. Im App-Menü gibt es keinen Eintrag. Der Assistent öffnet sich als Fenster über der aktuellen Seite. Der Knopf neben dem Schließen-Knopf öffnet ihn als ganze Seite.
 2. Trag deinen API-Schlüssel ein. Er wird vor dem Speichern geprüft.
 3. Beginne einen Chat.
 
@@ -101,7 +111,7 @@ Administratoren finden in den Verwaltungseinstellungen den Bereich *Mammouth-Ass
 
 | Einstellung | Vorgabe | Hinweis |
 |---|---|---|
-| Symbol in der Kopfleiste, Chats, Dateiauswertung, Textwerkzeuge, Bilder | an | Einzeln abschaltbar. Abgeschaltete Funktionen sind auch auf dem Server gesperrt, gespeicherte Chats bleiben lesbar |
+| Symbol in der Kopfleiste, Chats, Dateiauswertung, Textwerkzeuge, Bilder, Kalender, Zugriff auf Nextcloud | an | Einzeln abschaltbar. Abgeschaltete Funktionen sind auch auf dem Server gesperrt, gespeicherte Chats bleiben lesbar |
 | Modelle, Antwortlänge und Ordner | siehe oben | Gelten für Nutzer, die selbst nichts anderes eingestellt haben |
 | Erlaubte Modelle | alle | Getrennt für Chat und Texte sowie für Bilder. Die Vorgabemodelle sind immer erlaubt. Ist eine Liste gesetzt, müssen neue Modelle von Mammouth dort ergänzt werden |
 | Anweisungen für alle Chats | leer | Haben Vorrang vor denen der Nutzer, `{user}` wird zum Anzeigenamen |
@@ -140,6 +150,7 @@ Möglich sind bis zu 10 Dateien pro Nachricht mit je höchstens 25 MB. Von sehr 
 ## Datenschutz
 
 - Nachrichten, Chatverlauf und angehängte Dateien gehen zur Verarbeitung an `api.mammouth.ai`.
+- Beim *Zugriff auf Nextcloud* gehen auch Suchergebnisse und Dateiinhalte aus den ausgewählten Bereichen an `api.mammouth.ai`. Der Zugriff ist aus, bis ein Nutzer ihn einschaltet, und umfasst nur Daten, die dieser Nutzer öffnen darf. Das Verzeichnis der Nextcloud-Nutzer wird nicht durchsucht.
 - Der API-Schlüssel wird verschlüsselt gespeichert und nie vollständig an den Browser zurückgeschickt.
 - Chats liegen **unverschlüsselt** in der Nextcloud-Datenbank. Sie werden mit dem Nutzerkonto gelöscht.
 - Dateien, die ohne Download-Recht freigegeben sind, lassen sich nicht an Mammouth senden.
@@ -169,6 +180,10 @@ Chats und Einstellungen bleiben erhalten. Lösche nur den Ordner und verwende f�
 ## Hilfe bei Problemen
 
 **Das Symbol fehlt in der Kopfleiste.** Lade die Seite mit Strg+F5 neu und prüfe, ob die App für deine Gruppe aktiviert ist.
+
+**„Dieses Modell unterstützt den Zugriff auf Nextcloud möglicherweise nicht.“** Nicht jedes Modell kann Werkzeuge benutzen, und Mammouth listet nicht auf, welche es können. Wähle ein anderes Modell oder schalte den Zugriff unter dem Nachrichtenfeld aus.
+
+**Das Fenster bleibt leer.** Vermutlich setzt ein Reverse Proxy `X-Frame-Options: DENY` oder eine strengere `Content-Security-Policy`. Nextcloud selbst sendet `SAMEORIGIN`, das braucht das Fenster. Der Knopf für die ganze Seite funktioniert immer.
 
 **Antworten erscheinen erst am Ende in einem Stück.** Ein Reverse Proxy puffert die Antwort. Die App sendet `X-Accel-Buffering: no`, was Nginx standardmäßig beachtet. Bei anderen Proxys musst du das Puffern eventuell selbst abschalten.
 

@@ -32,6 +32,9 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 - **Fichiers :** joignez des fichiers à la discussion ou choisissez *Demander à Mammouth* dans le menu des fichiers.
 - **Modèles de texte :** enregistrez les instructions que vous utilisez souvent et insérez-les dans un message. Les administrateurs peuvent en proposer à tous.
 - **Recherche :** retrouvez une discussion par son titre ou le texte de ses messages, dans l'application ou avec la recherche de Nextcloud. Le contenu des fichiers joints n'est pas pris en compte.
+- **Accès à Nextcloud :** si vous l'autorisez, l'assistant consulte lui-même les événements, les contacts et les fichiers pour répondre. Vous choisissez les données qu'il peut parcourir et la réponse indique ce qu'il a consulté. Il peut seulement lire, sans rien modifier.
+- **Calendrier :** repérez les événements dans une réponse, vérifiez-les et ajoutez-les à un calendrier Nextcloud. Rien n'est ajouté sans votre confirmation et personne n'est invité.
+- **S'ouvre dans une fenêtre** au-dessus de la page actuelle, sans quitter vos fichiers ou vos paramètres.
 - **Outils de texte :** traduire, reformuler, corriger et résumer.
 - **Images :** les images générées sont enregistrées dans votre Nextcloud avec l'étiquette `Generated using AI`.
 - **Coûts :** le prix de chaque réponse est affiché lorsque Mammouth le communique.
@@ -42,6 +45,13 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 <summary>Capture d'écran des outils de texte</summary>
 
 ![Traduction d'un texte, contenu d'exemple](docs/screenshots/text.png)
+
+</details>
+
+<details>
+<summary>Capture d'écran de la fenêtre</summary>
+
+![Assistant dans une fenêtre au-dessus de l'application Fichiers, contenu d'exemple](docs/screenshots/window.png)
 
 </details>
 
@@ -79,7 +89,7 @@ sudo -u www-data php occ app:enable mammouth_assistant
 
 ## Premiers pas
 
-1. Cliquez sur l'icône Mammouth dans la barre d'en-tête, à gauche de la cloche. L'application n'apparaît pas dans le menu des applications.
+1. Cliquez sur l'icône Mammouth dans la barre d'en-tête, à gauche de la cloche. L'application n'apparaît pas dans le menu des applications. L'assistant s'ouvre dans une fenêtre au-dessus de la page actuelle. Le bouton à côté du bouton de fermeture l'ouvre en pleine page.
 2. Saisissez votre clé API. Elle est vérifiée avant d'être enregistrée.
 3. Commencez une discussion.
 
@@ -101,7 +111,7 @@ Les administrateurs trouvent la section *Assistant Mammouth* dans les paramètre
 
 | Paramètre | Valeur par défaut | Remarques |
 |---|---|---|
-| Icône dans la barre d'en-tête, discussions, analyse de fichiers, outils de texte, images | activé | Chaque élément peut être désactivé. Les fonctions désactivées sont aussi bloquées sur le serveur, les discussions enregistrées restent lisibles |
+| Icône dans la barre d'en-tête, discussions, analyse de fichiers, outils de texte, images, calendrier, accès à Nextcloud | activé | Chaque élément peut être désactivé. Les fonctions désactivées sont aussi bloquées sur le serveur, les discussions enregistrées restent lisibles |
 | Modèles, longueur de réponse et dossier par défaut | voir ci-dessus | S'appliquent aux utilisateurs qui n'ont pas choisi leurs propres paramètres |
 | Modèles autorisés | tous | Listes distinctes pour les discussions et les textes, et pour les images. Les modèles par défaut sont toujours autorisés. Dès qu'une liste est définie, les nouveaux modèles de Mammouth doivent y être ajoutés |
 | Instructions pour toutes les discussions | vide | Priment sur les instructions des utilisateurs, `{user}` est remplacé par le nom affiché |
@@ -140,6 +150,7 @@ Jusqu'à 10 fichiers par message, 25 Mo chacun. Seuls les 300 000 premiers carac
 ## Confidentialité
 
 - Les messages, l'historique de la discussion et les fichiers joints sont envoyés à `api.mammouth.ai` pour y être traités.
+- Avec l'*accès à Nextcloud*, les résultats de recherche et le contenu des fichiers des domaines sélectionnés sont aussi envoyés à `api.mammouth.ai`. L'accès est désactivé tant que l'utilisateur ne l'active pas et ne couvre que les données que cet utilisateur peut ouvrir. L'annuaire des utilisateurs de Nextcloud n'est pas parcouru.
 - La clé API est stockée chiffrée et n'est jamais renvoyée en entier au navigateur.
 - Les discussions sont stockées **non chiffrées** dans la base de données de Nextcloud. Elles sont supprimées en même temps que le compte utilisateur.
 - Les fichiers partagés sans autorisation de téléchargement ne peuvent pas être envoyés à Mammouth.
@@ -169,6 +180,10 @@ Les discussions et les paramètres sont conservés. Supprimez uniquement le doss
 ## Dépannage
 
 **L'icône n'apparaît pas dans la barre d'en-tête.** Rechargez la page avec Ctrl+F5 et vérifiez que l'application est activée pour votre groupe.
+
+**« Ce modèle ne prend peut-être pas en charge l'accès à Nextcloud. »** Tous les modèles ne savent pas utiliser des outils et Mammouth n'indique pas lesquels en sont capables. Choisissez un autre modèle ou désactivez l'accès sous le champ de message.
+
+**La fenêtre reste vide.** Un proxy inverse définit probablement `X-Frame-Options: DENY` ou une `Content-Security-Policy` plus stricte. Nextcloud envoie `SAMEORIGIN`, dont la fenêtre a besoin. Le bouton de pleine page fonctionne toujours.
 
 **Les réponses s'affichent d'un seul coup.** Un proxy inverse met la réponse en mémoire tampon. L'application envoie `X-Accel-Buffering: no`, que Nginx respecte par défaut. Pour d'autres proxys, il peut être nécessaire de désactiver la mise en mémoire tampon.
 

@@ -11,6 +11,7 @@ use OCA\MammouthAssistant\Db\ChatRepository;
 use OCA\MammouthAssistant\Http\EventStreamResponse;
 use OCA\MammouthAssistant\Service\AppException;
 use OCA\MammouthAssistant\Service\AssistantService;
+use OCA\MammouthAssistant\Service\CalendarService;
 use OCA\MammouthAssistant\Service\FileService;
 use OCA\MammouthAssistant\Service\MammouthClient;
 use OCA\MammouthAssistant\Service\ModelService;
@@ -35,6 +36,7 @@ class ApiController extends Controller {
 		private MammouthClient $client,
 		private SettingsService $settings,
 		private ModelService $models,
+		private CalendarService $calendars,
 		private LoggerInterface $logger,
 		private IL10N $l,
 		?string $userId,
@@ -158,15 +160,15 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 60, period: 60)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/chats/{id}/messages')]
-	public function sendMessage(int $id, string $content = '', array $fileIds = [], string $model = ''): EventStreamResponse {
-		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->send($out, $this->userId, $id, $content, $fileIds, $this->model($model)));
+	public function sendMessage(int $id, string $content = '', array $fileIds = [], string $model = '', array $sources = [], string $timeZone = ''): EventStreamResponse {
+		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->send($out, $this->userId, $id, $content, $fileIds, $this->model($model), $sources, $timeZone));
 	}
 
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 60, period: 60)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/chats/{id}/retry')]
-	public function retry(int $id, string $model = ''): EventStreamResponse {
-		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->retry($out, $this->userId, $id, $this->model($model)));
+	public function retry(int $id, string $model = '', array $sources = [], string $timeZone = ''): EventStreamResponse {
+		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->retry($out, $this->userId, $id, $this->model($model), $sources, $timeZone));
 	}
 
 	// Texte und Bilder
@@ -196,6 +198,29 @@ class ApiController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: '/api/save')]
 	public function save(string $name, string $content): DataResponse {
 		return $this->respond(fn (): array => $this->files->saveText($this->userId, $this->settings->folder($this->userId), $name, $content));
+	}
+
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/calendars')]
+	public function listCalendars(): DataResponse {
+		return $this->respond(fn (): array => $this->calendars->writable($this->userId));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 20, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/events/find')]
+	public function findEvents(int $chatId, int $messageId, string $model = '', string $timeZone = ''): EventStreamResponse {
+		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->events($out, $this->userId, $chatId, $messageId, $this->model($model), $timeZone));
+	}
+
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 20, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/events')]
+	public function addEvents(string $calendar, array $events, string $timeZone = ''): DataResponse {
+		return $this->respond(function () use ($calendar, $events, $timeZone): array {
+			$this->settings->requireFeature('calendar');
+			return ['results' => $this->calendars->add($this->userId, $calendar, $events, $timeZone)];
+		});
 	}
 
 	private function model(string $model): string {

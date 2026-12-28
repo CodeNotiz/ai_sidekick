@@ -16,8 +16,23 @@ function addHeaderEntry() {
 	link.href = url
 	link.title = label
 	link.setAttribute('aria-label', label)
+	link.setAttribute('aria-haspopup', 'dialog')
 	if (window.location.pathname.startsWith(url.replace(/\/$/, ''))) {
 		link.setAttribute('aria-current', 'page')
+		link.removeAttribute('aria-haspopup')
+	} else {
+		link.addEventListener('click', async (event) => {
+			// Mit Strg, Umschalt oder mittlerer Maustaste bleibt es ein gewöhnlicher Link.
+			if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+				return
+			}
+			event.preventDefault()
+			try {
+				(await import('./overlay.js')).openWindow()
+			} catch {
+				window.location.href = url
+			}
+		})
 	}
 	const image = document.createElement('img')
 	// Die Fassung mit weißem Rand bleibt auf jedem Hintergrund der Kopfleiste erkennbar.

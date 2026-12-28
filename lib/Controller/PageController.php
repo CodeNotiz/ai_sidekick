@@ -36,7 +36,10 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/')]
-	public function index(): TemplateResponse {
+	public function index(bool $window = false): TemplateResponse {
+		if ($window) {
+			Util::addStyle(Application::APP_ID, 'window');
+		}
 		$this->initialState->provideInitialState('settings', $this->settings->export($this->userId));
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-main');
 		return new TemplateResponse(Application::APP_ID, 'main', ['pageTitle' => $this->l->t('Mammouth Assistant')]);

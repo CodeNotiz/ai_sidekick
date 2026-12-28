@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · [Français](CHANGELOG.fr.md)
 
+## 1.6.0 – 2026-12-28
+
+- Der Assistent kann beim Antworten Kalender, Kontakte und Dateien durchsuchen und Textdateien, PDF und Office-Dokumente lesen. Die Daten wählst du im Chat aus, anfangs ist alles aus. Der Zugriff ist nur lesend
+- Antworten zeigen, was nachgesehen wurde. Jede Runde Nachsehen ist eine zusätzliche Anfrage, die angezeigten Kosten enthalten alle
+- Administratoren können den Zugriff abschalten
+
+## 1.5.0 – 2026-12-28
+
+- Ein Klick auf das Mammouth-Symbol öffnet den Assistenten als Fenster über der aktuellen Seite, ebenso *Mammouth fragen* in der Dateien-App. Antworten laufen weiter, während das Fenster geschlossen ist
+- Termine aus einer Antwort lassen sich nach Prüfung in einen Nextcloud-Kalender übernehmen. Das kostet eine zusätzliche Anfrage vom Guthaben des Nutzers. Administratoren können die Funktion abschalten
+
 ## 1.4.0 – 2026-12-27
 
 - Vorlagen für häufig genutzte Anweisungen: eigene anlegen und im Chat in die Nachricht einfügen. Administratoren können Vorlagen für alle bereitstellen

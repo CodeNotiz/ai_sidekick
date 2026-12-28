@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
+## 1.6.0 – 2026-12-28
+
+- L'assistant peut parcourir vos calendriers, contacts et fichiers pour répondre, et lire les fichiers texte, PDF et les documents bureautiques. Vous choisissez les données dans la discussion, tout est désactivé au départ. L'accès est en lecture seule
+- Les réponses indiquent ce qui a été consulté. Chaque série de recherches est une requête supplémentaire, le coût affiché les comprend toutes
+- Les administrateurs peuvent désactiver l'accès
+
+## 1.5.0 – 2026-12-28
+
+- Un clic sur l'icône Mammouth ouvre l'assistant dans une fenêtre au-dessus de la page actuelle, tout comme *Demander à Mammouth* dans le menu des fichiers. Les réponses continuent pendant que la fenêtre est fermée
+- Les événements d'une réponse peuvent être ajoutés à un calendrier Nextcloud après vérification. Cela nécessite une requête supplémentaire, prélevée sur le crédit de l'utilisateur. Les administrateurs peuvent désactiver cette fonction
+
 ## 1.4.0 – 2026-12-27
 
 - Modèles de texte pour les instructions fréquentes : créez les vôtres et insérez-les dans le message. Les administrateurs peuvent en proposer à tous les utilisateurs

@@ -179,13 +179,14 @@ class ChatRepository {
 			'model' => $r['model'],
 			'cost' => $r['cost'] === null ? null : (float)$r['cost'],
 			'finish' => $r['finish'],
+			'steps' => json_decode((string)($r['steps'] ?? ''), true) ?: [],
 			'createdAt' => (int)$r['created_at'],
 		], $rows);
 	}
 
 	public function addMessage(
 		int $chatId, string $role, string $content, array $attachments = [], string $fileText = '',
-		?string $model = null, ?float $cost = null, ?string $finish = null,
+		?string $model = null, ?float $cost = null, ?string $finish = null, array $steps = [],
 	): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert('mammouth_messages')->values([
@@ -197,6 +198,7 @@ class ChatRepository {
 			'model' => $qb->createNamedParameter($model),
 			'cost' => $qb->createNamedParameter($cost),
 			'finish' => $qb->createNamedParameter($finish),
+			'steps' => $qb->createNamedParameter($steps === [] ? null : json_encode($steps, JSON_THROW_ON_ERROR)),
 			'created_at' => $qb->createNamedParameter(time(), IQueryBuilder::PARAM_INT),
 		]);
 		$qb->executeStatement();

@@ -67,6 +67,12 @@ class FileService {
 		return ['attachments' => $attachments, 'text' => $text];
 	}
 
+	/** @return array{name:string, text:string} Text einer Datei, mit denselben Regeln wie bei Anhängen */
+	public function readText(string $userId, int $fileId): array {
+		$file = $this->file($userId, $fileId);
+		return ['name' => $file->getName(), 'text' => $this->extract($file, strtolower($file->getMimeType()))];
+	}
+
 	public static function isImage(string $mime): bool {
 		return isset(self::IMAGE_TYPES[$mime]);
 	}

@@ -25,6 +25,12 @@
 					</ul>
 					<div v-if="message.role === 'user'" class="message__bubble">{{ message.content }}</div>
 					<template v-else>
+						<ul v-if="message.steps?.length" class="message__steps">
+							<li v-for="(step, index) in message.steps" :key="index">
+								<NcIconSvgWrapper :path="step.ok ? mdiMagnify : mdiAlertCircleOutline" :size="16" />
+								<span>{{ [step.name, step.detail].filter(Boolean).join(': ') }}</span>
+							</li>
+						</ul>
 						<NcRichText v-if="message.content" class="message__text" :text="message.content" useExtendedMarkdown :autolink="true" :referenceLimit="0" />
 						<p v-else class="message__waiting" role="status">
 							<NcLoadingIcon :size="20" /> {{ waitText }}
@@ -36,6 +42,9 @@
 							</NcButton>
 							<NcButton variant="tertiary" size="small" :aria-label="tr('Save to Nextcloud')" :title="tr('Save to Nextcloud')" @click="save(message.content)">
 								<template #icon><NcIconSvgWrapper :path="mdiContentSaveOutline" :size="18" /></template>
+							</NcButton>
+							<NcButton v-if="features.chat && features.calendar" variant="tertiary" size="small" :aria-label="tr('Add events to the calendar')" :title="tr('Add events to the calendar')" @click="eventsFrom = message.id">
+								<template #icon><NcIconSvgWrapper :path="mdiCalendarPlusOutline" :size="18" /></template>
 							</NcButton>
 							<NcButton v-if="features.chat && message === messages.at(-1) && !busy" variant="tertiary" size="small" :aria-label="tr('Regenerate')" :title="tr('Regenerate')" @click="retry">
 								<template #icon><NcIconSvgWrapper :path="mdiRefresh" :size="18" /></template>
@@ -89,6 +98,26 @@
 						{{ tr('Manage templates') }}
 					</NcActionButton>
 				</NcActions>
+				<NcActions
+					v-if="store.settings.allSources.length"
+					:aria-label="tr('Access to Nextcloud')"
+					:title="tr('Access to Nextcloud')"
+					:variant="store.settings.sources.length ? 'secondary' : 'tertiary'"
+					forceMenu>
+					<template #icon><NcIconSvgWrapper :path="mdiDatabaseSearchOutline" /></template>
+					<NcActionCaption :name="tr('Access to Nextcloud')" />
+					<NcActionCheckbox
+						v-for="source in store.settings.allSources"
+						:key="source.id"
+						:modelValue="store.settings.sources.includes(source.id)"
+						@update:modelValue="toggleSource(source.id, $event)">
+						{{ source.name }}
+					</NcActionCheckbox>
+					<NcActionText>
+						<template #icon><NcIconSvgWrapper :path="mdiInformationOutline" /></template>
+						{{ tr('The assistant can search the selected data. What it finds is sent to Mammouth.') }}
+					</NcActionText>
+				</NcActions>
 				<ModelSelect v-model="model" />
 				<NcButton v-if="busy" class="composer__send" variant="secondary" :aria-label="tr('Stop')" :title="tr('Stop')" @click="stop">
 					<template #icon><NcIconSvgWrapper :path="mdiStop" /></template>
@@ -99,6 +128,7 @@
 			</div>
 		</form>
 
+		<EventsDialog v-if="eventsFrom" :chatId="id" :messageId="eventsFrom" :model="model" @close="eventsFrom = 0" />
 		<NcDialog v-if="templatesOpen" :name="tr('Templates')" size="normal" :open="true" @update:open="templatesOpen = false">
 			<p class="templates-hint">{{ tr('Select a template in the chat to insert its text into the message.') }}</p>
 			<TemplateEditor class="templates-editor" :templates="store.templates.own" :persist="saveTemplates" />
@@ -107,14 +137,16 @@
 </template>
 
 <script setup>
-import { mdiArrowUp, mdiClose, mdiContentCopy, mdiContentSaveOutline, mdiPaperclip, mdiPencilOutline, mdiRefresh, mdiStop, mdiTextBoxMultipleOutline, mdiTextBoxOutline } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiArrowUp, mdiCalendarPlusOutline, mdiClose, mdiContentCopy, mdiContentSaveOutline, mdiDatabaseSearchOutline, mdiInformationOutline, mdiMagnify, mdiPaperclip, mdiPencilOutline, mdiRefresh, mdiStop, mdiTextBoxMultipleOutline, mdiTextBoxOutline } from '@mdi/js'
 import { getFilePickerBuilder, showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActionCaption from '@nextcloud/vue/components/NcActionCaption'
+import NcActionCheckbox from '@nextcloud/vue/components/NcActionCheckbox'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
+import NcActionText from '@nextcloud/vue/components/NcActionText'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
@@ -122,6 +154,7 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
+import EventsDialog from './EventsDialog.vue'
 import MammouthLogo from './MammouthLogo.vue'
 import ModelSelect from './ModelSelect.vue'
 import TemplateEditor from './TemplateEditor.vue'
@@ -160,6 +193,7 @@ const waitText = ref('')
 const scroller = ref(null)
 const input = ref(null)
 const templatesOpen = ref(false)
+const eventsFrom = ref(0) // Nachricht, aus der Termine übernommen werden
 let controller = null
 let follow = true
 
@@ -240,6 +274,18 @@ async function insert(text) {
 	}, 150)
 }
 
+async function toggleSource(source, on) {
+	const { settings } = store
+	const before = settings.sources
+	settings.sources = on ? [...before, source] : before.filter((s) => s !== source)
+	try {
+		await api.put('/settings', { values: { sources: settings.sources } })
+	} catch (e) {
+		settings.sources = before
+		showError(e.message)
+	}
+}
+
 async function manageTemplates() {
 	try {
 		await loadTemplates() // Stand aus anderen Fenstern nicht überschreiben
@@ -300,7 +346,7 @@ async function run(path, body, onAccepted) {
 	let frame = 0
 	const started = Date.now()
 	const addAnswer = () => {
-		messages.value.push({ key: 'neu' + started, role: 'assistant', content: '' })
+		messages.value.push({ key: 'neu' + started, role: 'assistant', content: '', steps: [] })
 		answer = messages.value.at(-1)
 		toBottom(true)
 	}
@@ -323,7 +369,7 @@ async function run(path, body, onAccepted) {
 		addAnswer()
 	}
 	try {
-		await api.stream(path, { ...body, model: model.value }, (event) => {
+		await api.stream(path, { ...body, model: model.value, sources: store.settings.sources, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone ?? '' }, (event) => {
 			if (event.message) {
 				accepted = true
 				onAccepted?.()
@@ -339,6 +385,10 @@ async function run(path, body, onAccepted) {
 			} else if (event.delta) {
 				pending += event.delta
 				frame ||= requestAnimationFrame(flush)
+			} else if (event.step) {
+				flush()
+				answer.steps.push(event.step)
+				toBottom()
 			} else if (event.done) {
 				flush()
 				Object.assign(answer, event.done)
@@ -485,6 +535,8 @@ const fileUrl = (fileId) => generateUrl('/f/{fileId}', { fileId })
 	padding: 6px 12px;
 }
 .message__text :deep(th) { font-weight: bold; }
+.message__steps { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; color: var(--color-text-maxcontrast); font-size: var(--font-size-small, 13px); }
+.message__steps li { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
 .message__waiting {
 	display: flex;
 	align-items: center;

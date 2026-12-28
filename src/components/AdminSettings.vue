@@ -7,6 +7,8 @@
 				<NcFormBoxSwitch v-model="values.header">{{ tr('Mammouth icon in the header') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.chat">{{ tr('Chats') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.files" :disabled="!values.chat">{{ tr('Analyze files') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.calendar" :disabled="!values.chat">{{ tr('Add events to the calendar') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.tools" :disabled="!values.chat">{{ tr('Access to calendar, contacts and files') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.text">{{ tr('Edit text') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.images">{{ tr('Generate images') }}</NcFormBoxSwitch>
 			</NcFormBox>

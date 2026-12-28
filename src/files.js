@@ -5,9 +5,14 @@ import { generateUrl } from '@nextcloud/router'
 import { tr } from './l10n.js'
 import { isSupported, MAX_FILES } from './filetypes.js'
 
-function open(nodes) {
+async function open(nodes) {
 	const files = nodes.map((node) => ({ fileId: Number(node.fileid), name: node.basename, mime: node.mime }))
-	window.location.href = generateUrl('/apps/mammouth_assistant/') + '#/neu/' + encodeURIComponent(JSON.stringify(files))
+	const hash = '#/neu/' + encodeURIComponent(JSON.stringify(files))
+	try {
+		(await import('./overlay.js')).openWindow(hash)
+	} catch {
+		window.location.href = generateUrl('/apps/mammouth_assistant/') + hash
+	}
 }
 
 registerFileAction({
