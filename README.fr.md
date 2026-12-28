@@ -1,14 +1,11 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/en-dark.svg">
-    <img src="docs/logo/en-light.svg" alt="Assistant Mammouth" height="90">
-  </picture>
+  <img src="img/logo.svg" alt="" width="96" height="96">
 </p>
 
-<h1 align="center">Assistant Mammouth pour Nextcloud</h1>
+<h1 align="center">Assistant (API de Mammouth.ai) pour Nextcloud</h1>
 
 <p align="center">
-  Discussions, analyse de fichiers, outils de texte et génération d'images avec <a href="https://mammouth.ai">Mammouth AI</a>, directement dans Nextcloud.
+  Discussions, analyse de fichiers, outils de texte et génération d'images avec <a href="https://mammouth.ai/">Mammouth AI</a>, directement dans Nextcloud.
 </p>
 
 <p align="center">
@@ -24,7 +21,7 @@
 
 Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de l'intégration OpenAI.
 
-> **Projet non officiel.** Cette application n'est ni développée ni approuvée par Mammouth AI. Le nom et les logos Mammouth appartiennent à Mammouth AI.
+> **Projet non officiel.** Cette application n'est ni développée ni approuvée par Mammouth AI. Le nom Mammouth appartient à Mammouth AI.
 
 ## Fonctionnalités
 
@@ -59,7 +56,7 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 
 - Nextcloud 35
 - PHP 8.3 ou plus récent avec les extensions `curl` et `zip`
-- Une clé API Mammouth par utilisateur, à créer dans les [paramètres du compte Mammouth](https://mammouth.ai/app/account/settings/api)
+- Une clé API Mammouth par utilisateur, voir [Obtenir une clé API](#obtenir-une-clé-api)
 - Un accès HTTPS sortant du serveur vers `api.mammouth.ai`
 
 ## Installation
@@ -89,7 +86,18 @@ sudo -u www-data php occ app:enable mammouth_assistant
 
 ## Premiers pas
 
-1. Cliquez sur l'icône Mammouth dans la barre d'en-tête, à gauche de la cloche. L'application n'apparaît pas dans le menu des applications. L'assistant s'ouvre dans une fenêtre au-dessus de la page actuelle. Le bouton à côté du bouton de fermeture l'ouvre en pleine page.
+### Obtenir une clé API
+
+L'application utilise l'API de [mammouth.ai](https://mammouth.ai/). Chaque utilisateur a besoin de son propre compte :
+
+1. Inscrivez-vous sur [mammouth.ai](https://mammouth.ai/).
+2. Choisissez l'un des trois forfaits : Starter, Standard ou Expert. Ils comprennent un crédit API mensuel. Le forfait le moins cher est annoncé à partir de 10 € par mois, soit environ 12 € TTC (décembre 2026). Consultez les [tarifs actuels](https://mammouth.ai/pricing).
+3. Ouvrez les [paramètres API](https://mammouth.ai/app/account/settings/api) de votre compte Mammouth et créez une clé API. Vous pouvez aussi y acheter du crédit supplémentaire.
+4. Copiez la clé et saisissez-la dans l'application comme indiqué ci-dessous. Traitez-la comme un mot de passe.
+
+### Première discussion
+
+1. Cliquez sur l'icône en forme de bulle dans la barre d'en-tête, à gauche de la cloche. L'application n'apparaît pas dans le menu des applications. L'assistant s'ouvre dans une fenêtre au-dessus de la page actuelle. Le bouton à côté du bouton de fermeture l'ouvre en pleine page.
 2. Saisissez votre clé API. Elle est vérifiée avant d'être enregistrée.
 3. Commencez une discussion.
 
@@ -107,7 +115,7 @@ Chaque utilisateur a ses propres paramètres :
 
 ## Administration
 
-Les administrateurs trouvent la section *Assistant Mammouth* dans les paramètres d'administration. Les modifications sont enregistrées automatiquement et s'appliquent à tous les utilisateurs :
+Les administrateurs trouvent la section *Assistant (API de Mammouth.ai)* dans les paramètres d'administration. Les modifications sont enregistrées automatiquement et s'appliquent à tous les utilisateurs :
 
 | Paramètre | Valeur par défaut | Remarques |
 |---|---|---|
@@ -177,6 +185,14 @@ docker exec -u www-data nextcloud php occ upgrade
 
 Les discussions et les paramètres sont conservés. Supprimez uniquement le dossier et n'utilisez pas `occ app:remove` pour les mises à jour.
 
+### Supprimer l'application
+
+La désactivation et la suppression de l'application conservent toutes les discussions et tous les paramètres dans la base de données. Pour les supprimer aussi, exécutez cette commande **avant** de supprimer l'application. Elle demande une confirmation et ne peut pas être annulée. Les fichiers enregistrés dans Nextcloud sont conservés :
+
+```bash
+docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
+```
+
 ## Dépannage
 
 **L'icône n'apparaît pas dans la barre d'en-tête.** Rechargez la page avec Ctrl+F5 et vérifiez que l'application est activée pour votre groupe.
@@ -215,4 +231,4 @@ Chaque langue a un fichier `.js` et un fichier `.json` au contenu identique dans
 
 ## Licence
 
-[AGPL-3.0-or-later](COPYING). Le nom et les logos Mammouth ne sont pas couverts par cette licence. Les fichiers PDF sont lus avec [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
+[AGPL-3.0-or-later](COPYING). Le nom Mammouth appartient à Mammouth AI et n'est pas couvert par cette licence. Les fichiers PDF sont lus avec [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).

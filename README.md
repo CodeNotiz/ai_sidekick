@@ -1,14 +1,11 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/en-dark.svg">
-    <img src="docs/logo/en-light.svg" alt="Mammouth Assistant" height="90">
-  </picture>
+  <img src="img/logo.svg" alt="" width="96" height="96">
 </p>
 
-<h1 align="center">Mammouth Assistant for Nextcloud</h1>
+<h1 align="center">Assistant (Mammouth.ai API) for Nextcloud</h1>
 
 <p align="center">
-  Chat, file analysis, text tools and image generation with <a href="https://mammouth.ai">Mammouth AI</a>, right inside Nextcloud.
+  Chat, file analysis, text tools and image generation with <a href="https://mammouth.ai/">Mammouth AI</a>, right inside Nextcloud.
 </p>
 
 <p align="center">
@@ -24,7 +21,7 @@
 
 This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenAI integration.
 
-> **Unofficial project.** This app is not made or endorsed by Mammouth AI. The Mammouth name and logos belong to Mammouth AI.
+> **Unofficial project.** This app is not made or endorsed by Mammouth AI. The name Mammouth belongs to Mammouth AI.
 
 ## Features
 
@@ -59,7 +56,7 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 
 - Nextcloud 35
 - PHP 8.3 or newer with the `curl` and `zip` extensions
-- A Mammouth API key for each user, created in the [Mammouth account settings](https://mammouth.ai/app/account/settings/api)
+- A Mammouth API key for each user, see [Get an API key](#get-an-api-key)
 - Outgoing HTTPS access from the server to `api.mammouth.ai`
 
 ## Installation
@@ -89,7 +86,18 @@ sudo -u www-data php occ app:enable mammouth_assistant
 
 ## Getting started
 
-1. Click the Mammouth icon in the header, to the left of the bell. The app has no entry in the app menu. The assistant opens as a window on top of the current page. The button next to the close button opens it as a full page.
+### Get an API key
+
+The app uses the API of [mammouth.ai](https://mammouth.ai/). Every user needs their own account there:
+
+1. Sign up at [mammouth.ai](https://mammouth.ai/).
+2. Choose one of the three plans: Starter, Standard or Expert. They include monthly API credit. The cheapest plan is advertised from €10 per month, or about €12 including VAT (December 2026). See the [current prices](https://mammouth.ai/pricing).
+3. Open the [API settings](https://mammouth.ai/app/account/settings/api) in your Mammouth account and create an API key. You can also buy more credit there.
+4. Copy the key and enter it in the app as described below. Treat it like a password.
+
+### First chat
+
+1. Click the speech bubble icon in the header, to the left of the bell. The app has no entry in the app menu. The assistant opens as a window on top of the current page. The button next to the close button opens it as a full page.
 2. Enter your API key. It is checked before it is saved.
 3. Start a chat.
 
@@ -107,7 +115,7 @@ Each user has their own settings:
 
 ## Administration
 
-Administrators find the *Mammouth Assistant* section in the administration settings. Changes are saved automatically and apply to all users:
+Administrators find the *Assistant (Mammouth.ai API)* section in the administration settings. Changes are saved automatically and apply to all users:
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -177,6 +185,14 @@ docker exec -u www-data nextcloud php occ upgrade
 
 Chats and settings are kept. Delete only the folder and do not use `occ app:remove` for updates.
 
+### Removing the app
+
+Disabling or removing the app keeps all chats and settings in the database. To delete them as well, run this command **before** removing the app. It asks for confirmation and cannot be undone. Files saved in Nextcloud are kept:
+
+```bash
+docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
+```
+
 ## Troubleshooting
 
 **The icon is missing from the header.** Reload the page with Ctrl+F5 and check that the app is enabled for your group.
@@ -215,4 +231,4 @@ Each language has a `.js` and a `.json` file with the same content in `l10n/`. T
 
 ## License
 
-[AGPL-3.0-or-later](COPYING). The Mammouth name and logos are not covered by this license. PDF files are read with [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
+[AGPL-3.0-or-later](COPYING). The name Mammouth belongs to Mammouth AI and is not covered by this license. PDF files are read with [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).

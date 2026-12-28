@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <template>
 	<NcContent appName="mammouth_assistant">
-		<NcAppNavigation :aria-label="tr('Mammouth Assistant')">
+		<NcAppNavigation :aria-label="tr('Assistant (Mammouth.ai API)')">
 			<template #search>
 				<NcAppNavigationSearch v-if="store.chats.length || query" v-model="query" :label="tr('Search chats')" />
 			</template>
@@ -52,13 +52,13 @@
 				class="setup"
 				:name="tr('Connect Mammouth')"
 				:description="tr('Enter your own API key to get started.')">
-				<template #icon><AppLogotype /></template>
+				<template #icon><AppLogo /></template>
 				<template #action><NcButton variant="primary" @click="settingsOpen = true">{{ tr('Enter API key') }}</NcButton></template>
 			</NcEmptyContent>
 			<template v-else>
 				<NcNoteCard v-if="store.modelsError" class="models-error" type="warning">{{ tr('The list of models could not be loaded.') }} {{ store.modelsError }}</NcNoteCard>
 				<NcEmptyContent v-if="!allowed" class="setup" :name="tr('This feature has been disabled by the administration.')">
-					<template #icon><MammouthLogo :size="64" /></template>
+					<template #icon><AppLogo /></template>
 				</NcEmptyContent>
 				<TextView v-else-if="view === 'texte'" />
 				<ImageView v-else-if="view === 'bilder'" />
@@ -89,8 +89,7 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ChatView from './components/ChatView.vue'
 import ImageView from './components/ImageView.vue'
-import AppLogotype from './components/AppLogotype.vue'
-import MammouthLogo from './components/MammouthLogo.vue'
+import AppLogo from './components/AppLogo.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import TextView from './components/TextView.vue'
 import { api } from './api.js'

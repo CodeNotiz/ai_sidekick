@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
+## 1.6.2 – 2026-12-28
+
+- L'application s'appelle désormais « Assistant (API de Mammouth.ai) » et a son propre logo. L'identifiant, les discussions et les paramètres restent les mêmes
+- Nouvelle commande `occ mammouth_assistant:delete-data` pour supprimer toutes les données avant de retirer l'application
+- La recherche de fichiers n'utilise plus que des interfaces publiques de Nextcloud
+- Le README explique comment obtenir une clé API
+- Description de l'application plus complète, aussi en français et avec des captures d'écran
+
 ## 1.6.0 – 2026-12-28
 
 - L'assistant peut parcourir vos calendriers, contacts et fichiers pour répondre, et lire les fichiers texte, PDF et les documents bureautiques. Vous choisissez les données dans la discussion, tout est désactivé au départ. L'accès est en lecture seule

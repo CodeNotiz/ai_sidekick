@@ -23,7 +23,7 @@ class AdminSection implements IIconSection {
 	}
 
 	public function getName(): string {
-		return $this->l->t('Mammouth Assistant');
+		return $this->l->t('Assistant (Mammouth.ai API)');
 	}
 
 	public function getPriority(): int {

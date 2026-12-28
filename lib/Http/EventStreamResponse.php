@@ -43,7 +43,7 @@ class EventStreamResponse extends Response implements ICallbackResponse {
 		} catch (AppException $e) {
 			$this->write(['error' => $e->getMessage()]);
 		} catch (\Throwable $e) {
-			$this->logger->error('Unerwarteter Fehler im Mammouth-Assistenten', ['exception' => $e, 'app' => 'mammouth_assistant']);
+			$this->logger->error('Unerwarteter Fehler im Assistenten', ['exception' => $e, 'app' => 'mammouth_assistant']);
 			$this->write(['error' => $this->unexpectedError]);
 		}
 	}

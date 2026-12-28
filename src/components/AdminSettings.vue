@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <template>
 	<div class="mammouth-admin">
-		<NcSettingsSection :name="tr('Mammouth Assistant')">
+		<NcSettingsSection :name="tr('Assistant (Mammouth.ai API)')">
 			<h3>{{ tr('Features') }}</h3>
 			<NcFormBox>
-				<NcFormBoxSwitch v-model="values.header">{{ tr('Mammouth icon in the header') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.header">{{ tr('Icon in the header') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.chat">{{ tr('Chats') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.files" :disabled="!values.chat">{{ tr('Analyze files') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.calendar" :disabled="!values.chat">{{ tr('Add events to the calendar') }}</NcFormBoxSwitch>

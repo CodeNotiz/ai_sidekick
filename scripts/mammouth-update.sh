@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Spielt den Mammouth-Assistenten in einen Nextcloud-Container ein.
+# Spielt die App „Assistent (API von Mammouth.ai)“ in einen Nextcloud-Container ein.
 # Funktioniert für Updates und für die erste Installation.
 #
 # Aufruf:   bash mammouth-update.sh [Paket] [Container]
@@ -163,4 +163,4 @@ if [[ -d "$BACKUP_DIR" ]]; then
 		| while IFS= read -r file; do rm -f -- "$file"; done
 fi
 
-info "Fertig: Mammouth-Assistent $NEW läuft. Lade Nextcloud im Browser einmal mit Strg+F5 neu."
+info "Fertig: Version $NEW läuft. Lade Nextcloud im Browser einmal mit Strg+F5 neu."

@@ -11,7 +11,7 @@
 				:name="tr('How can I help?')"
 				:description="tr('Ask a question or attach files from Nextcloud.')">
 				<template #icon>
-					<MammouthLogo :size="64" />
+					<AppLogo />
 				</template>
 			</NcEmptyContent>
 			<ol v-else class="chat__messages">
@@ -154,8 +154,8 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
+import AppLogo from './AppLogo.vue'
 import EventsDialog from './EventsDialog.vue'
-import MammouthLogo from './MammouthLogo.vue'
 import ModelSelect from './ModelSelect.vue'
 import TemplateEditor from './TemplateEditor.vue'
 import { api } from '../api.js'

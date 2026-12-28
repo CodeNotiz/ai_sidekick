@@ -1,14 +1,11 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/de-dark.svg">
-    <img src="docs/logo/de-light.svg" alt="Mammouth-Assistent" height="90">
-  </picture>
+  <img src="img/logo.svg" alt="" width="96" height="96">
 </p>
 
-<h1 align="center">Mammouth-Assistent für Nextcloud</h1>
+<h1 align="center">Assistent (API von Mammouth.ai) für Nextcloud</h1>
 
 <p align="center">
-  Chat, Dateiauswertung, Textwerkzeuge und Bilderzeugung mit <a href="https://mammouth.ai">Mammouth AI</a>, direkt in Nextcloud.
+  Chat, Dateiauswertung, Textwerkzeuge und Bilderzeugung mit <a href="https://mammouth.ai/">Mammouth AI</a>, direkt in Nextcloud.
 </p>
 
 <p align="center">
@@ -24,7 +21,7 @@
 
 Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die OpenAI-Integration.
 
-> **Inoffizielles Projekt.** Die App stammt nicht von Mammouth AI und wird nicht von Mammouth AI unterstützt. Name und Logos gehören Mammouth AI.
+> **Inoffizielles Projekt.** Die App stammt nicht von Mammouth AI und wird nicht von Mammouth AI unterstützt. Der Name Mammouth gehört Mammouth AI.
 
 ## Funktionen
 
@@ -59,7 +56,7 @@ Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die Op
 
 - Nextcloud 35
 - PHP 8.3 oder neuer mit den Erweiterungen `curl` und `zip`
-- ein Mammouth-API-Schlüssel je Nutzer, zu erstellen in den [Mammouth-Kontoeinstellungen](https://mammouth.ai/app/account/settings/api)
+- ein Mammouth-API-Schlüssel je Nutzer, siehe [API-Schlüssel bekommen](#api-schlüssel-bekommen)
 - ausgehende HTTPS-Verbindungen vom Server zu `api.mammouth.ai`
 
 ## Installation
@@ -89,7 +86,18 @@ sudo -u www-data php occ app:enable mammouth_assistant
 
 ## Erste Schritte
 
-1. Klick in der Kopfleiste auf das Mammouth-Symbol links neben der Glocke. Im App-Menü gibt es keinen Eintrag. Der Assistent öffnet sich als Fenster über der aktuellen Seite. Der Knopf neben dem Schließen-Knopf öffnet ihn als ganze Seite.
+### API-Schlüssel bekommen
+
+Die App nutzt die API von [mammouth.ai](https://mammouth.ai/). Jeder Nutzer braucht dort ein eigenes Konto:
+
+1. Registriere dich auf [mammouth.ai](https://mammouth.ai/).
+2. Wähle eines der drei Pakete: Starter, Standard oder Expert. Darin ist monatliches API-Guthaben enthalten. Das günstigste Paket wird ab 10 € im Monat beworben, mit Mehrwertsteuer sind es rund 12 € (Stand Dezember 2026). Hier stehen die [aktuellen Preise](https://mammouth.ai/pricing).
+3. Öffne in deinem Mammouth-Konto die [API-Einstellungen](https://mammouth.ai/app/account/settings/api) und erstelle einen API-Schlüssel. Dort kannst du auch weiteres Guthaben kaufen.
+4. Kopiere den Schlüssel und trag ihn wie unten beschrieben in der App ein. Behandle ihn wie ein Passwort.
+
+### Erster Chat
+
+1. Klick in der Kopfleiste auf das Sprechblasen-Symbol links neben der Glocke. Im App-Menü gibt es keinen Eintrag. Der Assistent öffnet sich als Fenster über der aktuellen Seite. Der Knopf neben dem Schließen-Knopf öffnet ihn als ganze Seite.
 2. Trag deinen API-Schlüssel ein. Er wird vor dem Speichern geprüft.
 3. Beginne einen Chat.
 
@@ -107,7 +115,7 @@ Jeder Nutzer hat seine eigenen Einstellungen:
 
 ## Verwaltung
 
-Administratoren finden in den Verwaltungseinstellungen den Bereich *Mammouth-Assistent*. Änderungen werden automatisch gespeichert und gelten für alle Nutzer:
+Administratoren finden in den Verwaltungseinstellungen den Bereich *Assistent (API von Mammouth.ai)*. Änderungen werden automatisch gespeichert und gelten für alle Nutzer:
 
 | Einstellung | Vorgabe | Hinweis |
 |---|---|---|
@@ -177,6 +185,14 @@ docker exec -u www-data nextcloud php occ upgrade
 
 Chats und Einstellungen bleiben erhalten. Lösche nur den Ordner und verwende für Updates nicht `occ app:remove`.
 
+### App entfernen
+
+Beim Deaktivieren und Entfernen der App bleiben alle Chats und Einstellungen in der Datenbank. Um sie ebenfalls zu löschen, führe diesen Befehl aus, **bevor** du die App entfernst. Er fragt nach und lässt sich nicht rückgängig machen. In Nextcloud gespeicherte Dateien bleiben erhalten:
+
+```bash
+docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
+```
+
 ## Hilfe bei Problemen
 
 **Das Symbol fehlt in der Kopfleiste.** Lade die Seite mit Strg+F5 neu und prüfe, ob die App für deine Gruppe aktiviert ist.
@@ -215,4 +231,4 @@ Jede Sprache hat in `l10n/` eine `.js`- und eine `.json`-Datei mit gleichem Inha
 
 ## Lizenz
 
-[AGPL-3.0-or-later](COPYING). Name und Logos von Mammouth fallen nicht unter diese Lizenz. PDF-Dateien liest die App mit [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
+[AGPL-3.0-or-later](COPYING). Der Name Mammouth gehört Mammouth AI und fällt nicht unter diese Lizenz. PDF-Dateien liest die App mit [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).

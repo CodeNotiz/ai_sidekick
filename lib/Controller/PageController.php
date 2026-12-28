@@ -42,6 +42,6 @@ class PageController extends Controller {
 		}
 		$this->initialState->provideInitialState('settings', $this->settings->export($this->userId));
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-main');
-		return new TemplateResponse(Application::APP_ID, 'main', ['pageTitle' => $this->l->t('Mammouth Assistant')]);
+		return new TemplateResponse(Application::APP_ID, 'main', ['pageTitle' => $this->l->t('Assistant (Mammouth.ai API)')]);
 	}
 }

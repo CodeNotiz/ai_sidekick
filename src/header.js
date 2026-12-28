@@ -8,7 +8,7 @@ function addHeaderEntry() {
 	if (!bar || document.getElementById('mammouth-header')) {
 		return
 	}
-	const label = window.t('mammouth_assistant', 'Mammouth Assistant')
+	const label = window.t('mammouth_assistant', 'Assistant (Mammouth.ai API)')
 	const url = generateUrl('/apps/mammouth_assistant/')
 
 	const link = document.createElement('a')
@@ -35,8 +35,8 @@ function addHeaderEntry() {
 		})
 	}
 	const image = document.createElement('img')
-	// Die Fassung mit weißem Rand bleibt auf jedem Hintergrund der Kopfleiste erkennbar.
-	image.src = imagePath('mammouth_assistant', 'logo-dark.svg')
+	// Der weiße Rand hält das Logo auf jeder Farbe der Kopfleiste erkennbar.
+	image.src = imagePath('mammouth_assistant', 'logo.svg')
 	image.alt = ''
 	link.append(image)
 

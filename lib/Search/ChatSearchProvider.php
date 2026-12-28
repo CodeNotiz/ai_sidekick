@@ -30,7 +30,7 @@ class ChatSearchProvider implements IProvider {
 	}
 
 	public function getName(): string {
-		return $this->l->t('Mammouth Assistant');
+		return $this->l->t('Assistant (Mammouth.ai API)');
 	}
 
 	public function getOrder(string $route, array $routeParameters): ?int {

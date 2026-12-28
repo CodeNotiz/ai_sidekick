@@ -27,7 +27,7 @@ function create(hash) {
 
 	const title = document.createElement('h2')
 	title.id = 'mammouth-window-title'
-	title.textContent = tr('Mammouth Assistant')
+	title.textContent = tr('Assistant (Mammouth.ai API)')
 	const full = button('a', openIcon, tr('Open as page'))
 	full.href = page()
 	full.addEventListener('click', () => {
@@ -42,7 +42,7 @@ function create(hash) {
 	bar.append(title, full, close)
 
 	frame = document.createElement('iframe')
-	frame.title = tr('Mammouth Assistant')
+	frame.title = tr('Assistant (Mammouth.ai API)')
 	frame.src = page() + '?window=1' + hash
 	frame.allow = 'clipboard-write'
 	dialog.append(bar, frame)

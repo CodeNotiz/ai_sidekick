@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) · [Français](CHANGELOG.fr.md)
 
+## 1.6.2 – 2026-12-28
+
+- Die App heißt jetzt „Assistent (API von Mammouth.ai)“ und hat ein eigenes Logo. App-ID, Chats und Einstellungen bleiben gleich
+- Neuer Befehl `occ mammouth_assistant:delete-data`, der vor dem Entfernen der App alle Daten löscht
+- Die Dateisuche nutzt nur noch öffentliche Schnittstellen von Nextcloud
+- Die README erklärt, wie man einen API-Schlüssel bekommt
+- Ausführlichere App-Beschreibung, auch auf Französisch und mit Screenshots
+
 ## 1.6.0 – 2026-12-28
 
 - Der Assistent kann beim Antworten Kalender, Kontakte und Dateien durchsuchen und Textdateien, PDF und Office-Dokumente lesen. Die Daten wählst du im Chat aus, anfangs ist alles aus. Der Zugriff ist nur lesend

@@ -16,7 +16,7 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\Util;
 
 /**
- * Setzt auf jeder Seite das Mammouth-Symbol in die Kopfleiste.
+ * Setzt auf jeder Seite das Symbol des Assistenten in die Kopfleiste.
  *
  * @implements IEventListener<Event>
  */

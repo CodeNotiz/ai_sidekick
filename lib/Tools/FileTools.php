@@ -6,17 +6,12 @@ declare(strict_types=1);
 
 namespace OCA\MammouthAssistant\Tools;
 
-use OC\Files\Search\SearchComparison;
-use OC\Files\Search\SearchOrder;
-use OC\Files\Search\SearchQuery;
 use OCA\MammouthAssistant\Service\AdminConfig;
 use OCA\MammouthAssistant\Service\AppException;
 use OCA\MammouthAssistant\Service\FileService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
-use OCP\Files\Search\ISearchComparison;
-use OCP\Files\Search\ISearchOrder;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 
@@ -81,11 +76,7 @@ class FileTools implements ToolSource {
 
 	private function search(string $userId, string $query, \DateTimeZone $zone): array {
 		$home = $this->root->getUserFolder($userId);
-		$nodes = $query === '' ? $home->getRecent(self::MAX_RESULTS + 1) : $home->search(new SearchQuery(
-			new SearchComparison(ISearchComparison::COMPARE_LIKE, 'name', '%' . addcslashes($query, '\\%_') . '%'),
-			self::MAX_RESULTS + 1, 0,
-			[new SearchOrder(ISearchOrder::DIRECTION_DESCENDING, 'mtime')],
-		));
+		$nodes = $query === '' ? $home->getRecent(self::MAX_RESULTS + 1) : $home->search(new NameQuery($query, self::MAX_RESULTS + 1));
 		$list = [];
 		foreach (array_slice($nodes, 0, self::MAX_RESULTS) as $node) {
 			$list[] = [
