@@ -181,7 +181,7 @@ Chats and settings are kept. Delete only the folder and do not use `occ app:remo
 
 **The icon is missing from the header.** Reload the page with Ctrl+F5 and check that the app is enabled for your group.
 
-**"This model may not support access to Nextcloud."** Not every model can use tools, and Mammouth does not list which ones do. Choose another model or turn the access off below the message field.
+**"This model may not support access to Nextcloud."** Not every model can use tools, and Mammouth does not list which ones do. The default model `mammouth-recommended` worked in practice (December 2026). Choose another model or turn the access off below the message field.
 
 **The window stays empty.** A reverse proxy is probably setting `X-Frame-Options: DENY` or a stricter `Content-Security-Policy`. Nextcloud itself sends `SAMEORIGIN`, which the window needs. The button for the full page always works.
 

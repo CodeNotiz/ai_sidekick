@@ -181,7 +181,7 @@ Chats und Einstellungen bleiben erhalten. Lösche nur den Ordner und verwende f�
 
 **Das Symbol fehlt in der Kopfleiste.** Lade die Seite mit Strg+F5 neu und prüfe, ob die App für deine Gruppe aktiviert ist.
 
-**„Dieses Modell unterstützt den Zugriff auf Nextcloud möglicherweise nicht.“** Nicht jedes Modell kann Werkzeuge benutzen, und Mammouth listet nicht auf, welche es können. Wähle ein anderes Modell oder schalte den Zugriff unter dem Nachrichtenfeld aus.
+**„Dieses Modell unterstützt den Zugriff auf Nextcloud möglicherweise nicht.“** Nicht jedes Modell kann Werkzeuge benutzen, und Mammouth listet nicht auf, welche es können. Mit dem Standardmodell `mammouth-recommended` hat es in der Praxis funktioniert (Dezember 2026). Wähle ein anderes Modell oder schalte den Zugriff unter dem Nachrichtenfeld aus.
 
 **Das Fenster bleibt leer.** Vermutlich setzt ein Reverse Proxy `X-Frame-Options: DENY` oder eine strengere `Content-Security-Policy`. Nextcloud selbst sendet `SAMEORIGIN`, das braucht das Fenster. Der Knopf für die ganze Seite funktioniert immer.
 

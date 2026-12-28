@@ -181,7 +181,7 @@ Les discussions et les paramètres sont conservés. Supprimez uniquement le doss
 
 **L'icône n'apparaît pas dans la barre d'en-tête.** Rechargez la page avec Ctrl+F5 et vérifiez que l'application est activée pour votre groupe.
 
-**« Ce modèle ne prend peut-être pas en charge l'accès à Nextcloud. »** Tous les modèles ne savent pas utiliser des outils et Mammouth n'indique pas lesquels en sont capables. Choisissez un autre modèle ou désactivez l'accès sous le champ de message.
+**« Ce modèle ne prend peut-être pas en charge l'accès à Nextcloud. »** Tous les modèles ne savent pas utiliser des outils et Mammouth n'indique pas lesquels en sont capables. Le modèle par défaut `mammouth-recommended` a fonctionné en pratique (décembre 2026). Choisissez un autre modèle ou désactivez l'accès sous le champ de message.
 
 **La fenêtre reste vide.** Un proxy inverse définit probablement `X-Frame-Options: DENY` ou une `Content-Security-Policy` plus stricte. Nextcloud envoie `SAMEORIGIN`, dont la fenêtre a besoin. Le bouton de pleine page fonctionne toujours.
 
