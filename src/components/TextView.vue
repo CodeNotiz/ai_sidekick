@@ -14,16 +14,16 @@
 		</div>
 		<div class="panes">
 			<section>
-				<label for="mammouth-text">{{ tr('Your text') }}</label>
-				<textarea id="mammouth-text" v-model="text" />
+				<label for="ai-sidekick-text">{{ tr('Your text') }}</label>
+				<textarea id="ai-sidekick-text" v-model="text" />
 				<div class="row">
 					<NcButton v-if="busy" @click="controller.abort()">{{ tr('Stop') }}</NcButton>
 					<NcButton v-else variant="primary" :disabled="!text.trim()" @click="run">{{ actions[action] }}</NcButton>
 				</div>
 			</section>
 			<section aria-live="off">
-				<label for="mammouth-result">{{ tr('Result') }}</label>
-				<textarea id="mammouth-result" v-model="result" :readonly="busy" :placeholder="busy ? tr('Loading …') : ''" />
+				<label for="ai-sidekick-result">{{ tr('Result') }}</label>
+				<textarea id="ai-sidekick-result" v-model="result" :readonly="busy" :placeholder="busy ? tr('Loading …') : ''" />
 				<div class="row">
 					<NcButton :disabled="!result || busy" @click="copy(result)">{{ tr('Copy') }}</NcButton>
 					<NcButton :disabled="!result || busy" @click="save(result)">{{ tr('Save to Nextcloud') }}</NcButton>

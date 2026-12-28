@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
-	<id>mammouth_assistant</id>
+	<id>ai_sidekick</id>
 	<name>Assistant (Mammouth.ai API)</name>
 	<name lang="de">Assistent (API von Mammouth.ai)</name>
 	<name lang="fr">Assistant (API de Mammouth.ai)</name>
@@ -50,40 +50,41 @@ Chaque utilisateur a besoin d'un compte avec un forfait payant sur [mammouth.ai]
 **Confidentialité :** les messages, l'historique de la discussion et les fichiers joints sont envoyés à Mammouth AI (api.mammouth.ai) pour y être traités. Si vous activez l'accès aux calendriers, contacts ou fichiers, ce que l'assistant y trouve est également envoyé.
 
 Ce n'est pas un produit officiel de Mammouth AI. Le nom Mammouth appartient à Mammouth AI.]]></description>
-	<version>1.6.2</version>
+	<version>1.7.0</version>
 	<licence>agpl</licence>
 	<author>Jörg</author>
-	<namespace>MammouthAssistant</namespace>
+	<namespace>AiSidekick</namespace>
 	<documentation>
-		<user>https://github.com/CodeNotiz/mammouth_assistant/blob/main/README.md#getting-started</user>
-		<admin>https://github.com/CodeNotiz/mammouth_assistant/blob/main/README.md#administration</admin>
-		<developer>https://github.com/CodeNotiz/mammouth_assistant/blob/main/README.md#development</developer>
+		<user>https://github.com/CodeNotiz/ai_sidekick/blob/main/README.md#getting-started</user>
+		<admin>https://github.com/CodeNotiz/ai_sidekick/blob/main/README.md#administration</admin>
+		<developer>https://github.com/CodeNotiz/ai_sidekick/blob/main/README.md#development</developer>
 	</documentation>
 	<category>ai</category>
-	<website>https://github.com/CodeNotiz/mammouth_assistant</website>
-	<bugs>https://github.com/CodeNotiz/mammouth_assistant/issues</bugs>
-	<repository type="git">https://github.com/CodeNotiz/mammouth_assistant.git</repository>
-	<screenshot>https://raw.githubusercontent.com/CodeNotiz/mammouth_assistant/main/docs/screenshots/window.png</screenshot>
-	<screenshot>https://raw.githubusercontent.com/CodeNotiz/mammouth_assistant/main/docs/screenshots/chat-light.png</screenshot>
-	<screenshot>https://raw.githubusercontent.com/CodeNotiz/mammouth_assistant/main/docs/screenshots/text.png</screenshot>
-	<screenshot>https://raw.githubusercontent.com/CodeNotiz/mammouth_assistant/main/docs/screenshots/admin.png</screenshot>
+	<website>https://github.com/CodeNotiz/ai_sidekick</website>
+	<bugs>https://github.com/CodeNotiz/ai_sidekick/issues</bugs>
+	<repository type="git">https://github.com/CodeNotiz/ai_sidekick.git</repository>
+	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/window.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/chat-light.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/text.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/admin.png</screenshot>
 	<dependencies>
 		<php min-version="8.3"/>
 		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
 	<repair-steps>
 		<post-migration>
-			<step>OCA\MammouthAssistant\Migration\CreateAiTag</step>
+			<step>OCA\AiSidekick\Migration\CreateAiTag</step>
 		</post-migration>
 		<install>
-			<step>OCA\MammouthAssistant\Migration\CreateAiTag</step>
+			<step>OCA\AiSidekick\Migration\CreateAiTag</step>
 		</install>
 	</repair-steps>
 	<commands>
-		<command>OCA\MammouthAssistant\Command\DeleteData</command>
+		<command>OCA\AiSidekick\Command\DeleteData</command>
+		<command>OCA\AiSidekick\Command\ImportOldApp</command>
 	</commands>
 	<settings>
-		<admin>OCA\MammouthAssistant\Settings\Admin</admin>
-		<admin-section>OCA\MammouthAssistant\Settings\AdminSection</admin-section>
+		<admin>OCA\AiSidekick\Settings\Admin</admin>
+		<admin-section>OCA\AiSidekick\Settings\AdminSection</admin-section>
 	</settings>
 </info>

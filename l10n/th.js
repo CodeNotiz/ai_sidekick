@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "ไม่สามารถอ่าน %s ได้ ไฟล์อาจเสียหายหรือถูกป้องกันไว้",
     "%s is larger than 25 MB.": "%s มีขนาดใหญ่กว่า 25 MB",

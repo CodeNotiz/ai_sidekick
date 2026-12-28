@@ -5,14 +5,14 @@ import './header.css'
 
 function addHeaderEntry() {
 	const bar = document.querySelector('#header .header-end')
-	if (!bar || document.getElementById('mammouth-header')) {
+	if (!bar || document.getElementById('ai-sidekick-header')) {
 		return
 	}
-	const label = window.t('mammouth_assistant', 'Assistant (Mammouth.ai API)')
-	const url = generateUrl('/apps/mammouth_assistant/')
+	const label = window.t('ai_sidekick', 'Assistant (Mammouth.ai API)')
+	const url = generateUrl('/apps/ai_sidekick/')
 
 	const link = document.createElement('a')
-	link.id = 'mammouth-header'
+	link.id = 'ai-sidekick-header'
 	link.href = url
 	link.title = label
 	link.setAttribute('aria-label', label)
@@ -36,7 +36,7 @@ function addHeaderEntry() {
 	}
 	const image = document.createElement('img')
 	// Der weiße Rand hält das Logo auf jeder Farbe der Kopfleiste erkennbar.
-	image.src = imagePath('mammouth_assistant', 'logo.svg')
+	image.src = imagePath('ai_sidekick', 'logo.svg')
 	image.alt = ''
 	link.append(image)
 

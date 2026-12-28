@@ -2,4 +2,4 @@
 import { createApp } from 'vue'
 import AdminSettings from './components/AdminSettings.vue'
 
-createApp(AdminSettings).mount('#mammouth-admin')
+createApp(AdminSettings).mount('#ai-sidekick-admin')

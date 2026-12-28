@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <template>
-	<NcContent appName="mammouth_assistant">
+	<NcContent appName="ai_sidekick">
 		<NcAppNavigation :aria-label="tr('Assistant (Mammouth.ai API)')">
 			<template #search>
 				<NcAppNavigationSearch v-if="store.chats.length || query" v-model="query" :label="tr('Search chats')" />

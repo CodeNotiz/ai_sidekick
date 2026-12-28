@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Listener;
+namespace OCA\AiSidekick\Listener;
 
-use OCA\MammouthAssistant\AppInfo\Application;
+use OCA\AiSidekick\AppInfo\Application;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\EventDispatcher\Event;

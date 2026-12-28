@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Tools;
+namespace OCA\AiSidekick\Tools;
 
-use OCA\MammouthAssistant\Service\AppException;
+use OCA\AiSidekick\Service\AppException;
 use OCP\Contacts\IManager;
 use OCP\IL10N;
 

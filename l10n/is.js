@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Ekki er hægt að lesa %s. Skráin gæti verið skemmd eða varin.",
     "%s is larger than 25 MB.": "%s er stærri en 25 MB.",

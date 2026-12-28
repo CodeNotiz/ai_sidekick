@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
 /** Zerlegt Server-Sent Events, auch wenn sie mitten in der Zeile getrennt ankommen. */
 class SseParser {

@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Tiedostoa %s ei voi lukea. Se voi olla vioittunut tai suojattu.",
     "%s is larger than 25 MB.": "%s on suurempi kuin 25 Mt.",

@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
+## 1.7.0 – 2026-12-28
+
+- **Nouvel identifiant `ai_sidekick`** (auparavant `mammouth_assistant`). Pour Nextcloud, c'est une nouvelle application. Le nom affiché reste le même
+- Nouvelle commande `occ ai_sidekick:import-old-app`, qui copie les discussions, les clés API, les modèles de texte et les paramètres de l'ancienne application. Le script de mise à jour s'en charge automatiquement
+- `occ ai_sidekick:delete-data --old-app` supprime ce que l'ancienne application a laissé
+
 ## 1.6.2 – 2026-12-28
 
 - L'application s'appelle désormais « Assistant (API de Mammouth.ai) » et a son propre logo. L'identifiant, les discussions et les paramètres restent les mêmes

@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Ezin da %s irakurri. Fitxategia hondatuta edo babestuta egon daiteke.",
     "%s is larger than 25 MB.": "%s 25 MB baino handiagoa da.",

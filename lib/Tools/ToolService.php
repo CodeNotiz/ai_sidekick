@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Tools;
+namespace OCA\AiSidekick\Tools;
 
-use OCA\MammouthAssistant\Service\AdminConfig;
-use OCA\MammouthAssistant\Service\AppException;
+use OCA\AiSidekick\Service\AdminConfig;
+use OCA\AiSidekick\Service\AppException;
 use Psr\Log\LoggerInterface;
 
 /** Verbindet die Werkzeugquellen mit dem Chat. */
@@ -87,7 +87,7 @@ class ToolService {
 				} catch (AppException $e) {
 					$result = ['error' => $e->getMessage()];
 				} catch (\Throwable $e) {
-					$this->logger->error('Werkzeug ' . $name . ' ist fehlgeschlagen', ['exception' => $e, 'app' => 'mammouth_assistant']);
+					$this->logger->error('Werkzeug ' . $name . ' ist fehlgeschlagen', ['exception' => $e, 'app' => 'ai_sidekick']);
 					$result = ['error' => 'The tool failed.'];
 				}
 				break 2;

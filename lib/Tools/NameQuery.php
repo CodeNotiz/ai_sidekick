@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Tools;
+namespace OCA\AiSidekick\Tools;
 
 use OCP\Files\Search\ISearchComparison;
 use OCP\Files\Search\ISearchOperator;

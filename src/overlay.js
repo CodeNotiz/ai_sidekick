@@ -7,13 +7,13 @@ import { generateUrl } from '@nextcloud/router'
 import { tr } from './l10n.js'
 import './overlay.css'
 
-const page = () => generateUrl('/apps/mammouth_assistant/')
+const page = () => generateUrl('/apps/ai_sidekick/')
 let dialog = null
 let frame = null
 
 function button(tag, icon, label) {
 	const element = document.createElement(tag)
-	element.className = 'mammouth-window__button'
+	element.className = 'ai-sidekick-window__button'
 	element.title = label
 	element.setAttribute('aria-label', label)
 	element.innerHTML = icon // fester Inhalt aus dem Paket
@@ -22,11 +22,11 @@ function button(tag, icon, label) {
 
 function create(hash) {
 	dialog = document.createElement('dialog')
-	dialog.id = 'mammouth-window'
-	dialog.setAttribute('aria-labelledby', 'mammouth-window-title')
+	dialog.id = 'ai-sidekick-window'
+	dialog.setAttribute('aria-labelledby', 'ai-sidekick-window-title')
 
 	const title = document.createElement('h2')
-	title.id = 'mammouth-window-title'
+	title.id = 'ai-sidekick-window-title'
 	title.textContent = tr('Assistant (Mammouth.ai API)')
 	const full = button('a', openIcon, tr('Open as page'))
 	full.href = page()
@@ -38,7 +38,7 @@ function create(hash) {
 	close.type = 'button'
 	close.addEventListener('click', () => dialog.close())
 	const bar = document.createElement('div')
-	bar.className = 'mammouth-window__bar'
+	bar.className = 'ai-sidekick-window__bar'
 	bar.append(title, full, close)
 
 	frame = document.createElement('iframe')
@@ -49,7 +49,7 @@ function create(hash) {
 	// Ein Klick neben das Fenster trifft den Dialog selbst.
 	dialog.addEventListener('mousedown', (event) => event.target === dialog && dialog.close())
 	window.addEventListener('message', (event) => {
-		if (event.origin === window.location.origin && event.source === frame.contentWindow && event.data === 'mammouth-close') {
+		if (event.origin === window.location.origin && event.source === frame.contentWindow && event.data === 'ai-sidekick-close') {
 			dialog.close()
 		}
 	})

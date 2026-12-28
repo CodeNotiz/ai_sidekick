@@ -9,9 +9,9 @@ if (window.parent !== window) {
 	window.addEventListener('keydown', (event) => { nested = event.key === 'Escape' && isOpen() }, true)
 	window.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape' && !nested && !event.defaultPrevented) {
-			window.parent.postMessage('mammouth-close', window.location.origin)
+			window.parent.postMessage('ai-sidekick-close', window.location.origin)
 		}
 	})
 }
 
-createApp(App).mount('#mammouth-assistant')
+createApp(App).mount('#ai-sidekick')

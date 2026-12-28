@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "%s nelze přečíst. Soubor může být poškozený nebo chráněný.",
     "%s is larger than 25 MB.": "%s je větší než 25 MB.",

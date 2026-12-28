@@ -61,17 +61,17 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 
 ## Installation
 
-Téléchargez `mammouth_assistant.tar.gz` depuis la [dernière version publiée](https://github.com/CodeNotiz/mammouth_assistant/releases/latest). Les archives *Source code* ne fonctionnent pas sans compilation.
+Téléchargez `ai_sidekick.tar.gz` depuis la [dernière version publiée](https://github.com/CodeNotiz/ai_sidekick/releases/latest). Les archives *Source code* ne fonctionnent pas sans compilation.
 
 ### Docker
 
 Remplacez `nextcloud` par le nom de votre conteneur :
 
 ```bash
-docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
-docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
-docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
-docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
+docker cp ai_sidekick.tar.gz nextcloud:/tmp/
+docker exec nextcloud tar xzf /tmp/ai_sidekick.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/ai_sidekick
+docker exec -u www-data nextcloud php occ app:enable ai_sidekick
 ```
 
 ### Sans Docker
@@ -79,9 +79,9 @@ docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
 Exécutez ces commandes dans votre dossier Nextcloud. Adaptez le dossier des applications et l'utilisateur du serveur web si les vôtres sont différents :
 
 ```bash
-sudo tar xzf /path/to/mammouth_assistant.tar.gz -C apps
-sudo chown -R www-data:www-data apps/mammouth_assistant
-sudo -u www-data php occ app:enable mammouth_assistant
+sudo tar xzf /path/to/ai_sidekick.tar.gz -C apps
+sudo chown -R www-data:www-data apps/ai_sidekick
+sudo -u www-data php occ app:enable ai_sidekick
 ```
 
 ## Premiers pas
@@ -140,7 +140,7 @@ Il n'y a pas de clé API commune. Chaque utilisateur a besoin de la sienne.
 Vous pouvez aussi limiter l'application à certains groupes :
 
 ```bash
-php occ app:enable mammouth_assistant --groups=staff
+php occ app:enable ai_sidekick --groups=staff
 ```
 
 ## Fichiers pris en charge
@@ -167,30 +167,47 @@ Jusqu'à 10 fichiers par message, 25 Mo chacun. Seuls les 300 000 premiers carac
 
 ### Avec le script
 
-[`scripts/mammouth-update.sh`](scripts/mammouth-update.sh) effectue toutes les étapes pour les installations Docker. Il vérifie l'archive, sauvegarde les anciens fichiers de l'application et les restaure si le remplacement échoue. Ses messages sont en allemand. Placez-le dans le même dossier que `mammouth_assistant.tar.gz` sur l'hôte Docker et indiquez l'archive et le nom de votre conteneur :
+[`scripts/ai-sidekick-update.sh`](scripts/ai-sidekick-update.sh) effectue toutes les étapes pour les installations Docker. Il vérifie l'archive, sauvegarde les anciens fichiers de l'application et les restaure si le remplacement échoue. Ses messages sont en allemand. Placez-le dans le même dossier que `ai_sidekick.tar.gz` sur l'hôte Docker et indiquez l'archive et le nom de votre conteneur :
 
 ```bash
-bash mammouth-update.sh mammouth_assistant.tar.gz nextcloud
+bash ai-sidekick-update.sh ai_sidekick.tar.gz nextcloud
 ```
 
 ### À la main
 
 ```bash
-docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
-docker exec nextcloud rm -rf /var/www/html/custom_apps/mammouth_assistant
-docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
-docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
+docker cp ai_sidekick.tar.gz nextcloud:/tmp/
+docker exec nextcloud rm -rf /var/www/html/custom_apps/ai_sidekick
+docker exec nextcloud tar xzf /tmp/ai_sidekick.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/ai_sidekick
 docker exec -u www-data nextcloud php occ upgrade
 ```
 
 Les discussions et les paramètres sont conservés. Supprimez uniquement le dossier et n'utilisez pas `occ app:remove` pour les mises à jour.
+
+### Passer de mammouth_assistant à ai_sidekick
+
+Jusqu'à la version 1.6.2, l'identifiant de l'application était `mammouth_assistant`. Pour Nextcloud, `ai_sidekick` est une nouvelle application. Le script de mise à jour l'installe, copie les discussions, les clés API, les modèles de texte et les paramètres, puis désactive l'ancienne application. À la main, après avoir extrait la nouvelle application :
+
+```bash
+docker exec -u www-data nextcloud php occ app:enable ai_sidekick
+docker exec -u www-data nextcloud php occ ai_sidekick:import-old-app
+docker exec -u www-data nextcloud php occ app:disable mammouth_assistant
+```
+
+Vérifiez ensuite que tout est là. Vous pouvez alors supprimer l'ancienne application et ses données. Cette action est irréversible :
+
+```bash
+docker exec -it -u www-data nextcloud php occ app:remove mammouth_assistant
+docker exec -it -u www-data nextcloud php occ ai_sidekick:delete-data --old-app
+```
 
 ### Supprimer l'application
 
 La désactivation et la suppression de l'application conservent toutes les discussions et tous les paramètres dans la base de données. Pour les supprimer aussi, exécutez cette commande **avant** de supprimer l'application. Elle demande une confirmation et ne peut pas être annulée. Les fichiers enregistrés dans Nextcloud sont conservés :
 
 ```bash
-docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
+docker exec -it -u www-data nextcloud php occ ai_sidekick:delete-data
 ```
 
 ## Dépannage
@@ -205,15 +222,15 @@ docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
 
 **« La réponse a atteint la longueur maximale. »** Augmentez la longueur maximale de la réponse dans les paramètres.
 
-**Mammouth signale une erreur.** Les problèmes comme un crédit épuisé ou une limite atteinte sont affichés à l'utilisateur et ne sont pas consignés comme erreurs dans le journal. En cas d'erreur inattendue, ouvrez une [issue](https://github.com/CodeNotiz/mammouth_assistant/issues) et joignez l'entrée du journal de Nextcloud. Retirez d'abord les clés API et les données personnelles.
+**Mammouth signale une erreur.** Les problèmes comme un crédit épuisé ou une limite atteinte sont affichés à l'utilisateur et ne sont pas consignés comme erreurs dans le journal. En cas d'erreur inattendue, ouvrez une [issue](https://github.com/CodeNotiz/ai_sidekick/issues) et joignez l'entrée du journal de Nextcloud. Retirez d'abord les clés API et les données personnelles.
 
 ## Développement
 
 Le backend est écrit en PHP, l'interface en Vue 3 avec les composants Nextcloud. Il faut Composer et Node.js 22 ou plus récent :
 
 ```bash
-git clone https://github.com/CodeNotiz/mammouth_assistant.git
-cd mammouth_assistant
+git clone https://github.com/CodeNotiz/ai_sidekick.git
+cd ai_sidekick
 composer install --no-dev
 npm install
 npm run build
@@ -222,7 +239,7 @@ npm run build
 `js/` et `vendor/` sont créés lors de la compilation et ne font pas partie du dépôt. Pour créer l'archive, exécutez cette commande dans le dossier parent :
 
 ```bash
-tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts mammouth_assistant
+tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts ai_sidekick
 ```
 
 ### Traductions

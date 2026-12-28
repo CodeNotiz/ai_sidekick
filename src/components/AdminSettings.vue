@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <template>
-	<div class="mammouth-admin">
+	<div class="ai-sidekick-admin">
 		<NcSettingsSection :name="tr('Assistant (Mammouth.ai API)')">
 			<h3>{{ tr('Features') }}</h3>
 			<NcFormBox>
@@ -77,9 +77,9 @@ import { api } from '../api.js'
 import { tr } from '../l10n.js'
 import { store } from '../store.js'
 
-const appUrl = window.location.origin + generateUrl('/apps/mammouth_assistant/')
+const appUrl = window.location.origin + generateUrl('/apps/ai_sidekick/')
 // Vorlagen speichert ihr eigenes Formular, nicht die Automatik für die übrigen Werte.
-const { templates: initialTemplates, ...initialValues } = loadState('mammouth_assistant', 'admin')
+const { templates: initialTemplates, ...initialValues } = loadState('ai_sidekick', 'admin')
 const templates = ref(initialTemplates)
 const values = reactive(initialValues)
 const modelsFailed = ref(false)
@@ -123,8 +123,8 @@ async function save() {
 </script>
 
 <style scoped>
-.mammouth-admin :deep(.settings-section) { max-width: 740px; }
-.mammouth-admin h3 { margin: 0 0 8px; font-weight: bold; }
+.ai-sidekick-admin :deep(.settings-section) { max-width: 740px; }
+.ai-sidekick-admin h3 { margin: 0 0 8px; font-weight: bold; }
 .fields { display: flex; flex-direction: column; gap: 16px; }
 .fields .model-select, .fields .allowed { width: 100%; }
 .hint { margin-top: 4px; color: var(--color-text-maxcontrast); }

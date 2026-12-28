@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Settings;
+namespace OCA\AiSidekick\Settings;
 
-use OCA\MammouthAssistant\AppInfo\Application;
-use OCA\MammouthAssistant\Service\AdminConfig;
+use OCA\AiSidekick\AppInfo\Application;
+use OCA\AiSidekick\Service\AdminConfig;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Settings\ISettings;

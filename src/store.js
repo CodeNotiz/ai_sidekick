@@ -6,7 +6,7 @@ import { locale } from './l10n.js'
 
 export const store = reactive({
 	// Auf der Administrationsseite gibt es diesen Zustand nicht.
-	settings: loadState('mammouth_assistant', 'settings', {}),
+	settings: loadState('ai_sidekick', 'settings', {}),
 	models: { chat: [], image: [] },
 	modelsError: '',
 	chats: [],

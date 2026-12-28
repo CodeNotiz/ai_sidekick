@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Ní féidir %s a léamh. Seans go bhfuil an comhad damáistithe nó cosanta.",
     "%s is larger than 25 MB.": "Tá %s níos mó ná 25 MB.",

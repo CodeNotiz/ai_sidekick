@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
 use OCP\Calendar\Exceptions\CalendarException;
 use OCP\Calendar\ICalendarIsEnabled;
@@ -132,7 +132,7 @@ class CalendarService {
 				$calendar->createFromString($entry[0] . '.ics', $entry[1]);
 				return null;
 			} catch (CalendarException|\Sabre\DAV\Exception $e) {
-				$this->logger->warning('Termin konnte nicht gespeichert werden', ['exception' => $e, 'app' => 'mammouth_assistant']);
+				$this->logger->warning('Termin konnte nicht gespeichert werden', ['exception' => $e, 'app' => 'ai_sidekick']);
 				return $this->l->t('The event could not be saved.');
 			}
 		}, $entries);

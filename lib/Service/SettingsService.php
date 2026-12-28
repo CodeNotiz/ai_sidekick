@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
-use OCA\MammouthAssistant\AppInfo\Application;
-use OCA\MammouthAssistant\Tools\ToolService;
-use OCA\MammouthAssistant\Tools\ToolSource;
+use OCA\AiSidekick\AppInfo\Application;
+use OCA\AiSidekick\Tools\ToolService;
+use OCA\AiSidekick\Tools\ToolSource;
 use OCP\AppFramework\Http;
 use OCP\Config\IUserConfig;
 use OCP\IL10N;

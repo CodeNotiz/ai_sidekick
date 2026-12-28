@@ -3,8 +3,8 @@
 	<div class="page">
 		<h2>{{ tr('Generate images') }}</h2>
 		<form @submit.prevent="run">
-			<label for="mammouth-prompt">{{ tr('Image description') }}</label>
-			<textarea id="mammouth-prompt" v-model="prompt" rows="4" :placeholder="tr('For example: a lighthouse by the sea in a storm, oil painting')" @keydown.ctrl.enter="run" />
+			<label for="ai-sidekick-prompt">{{ tr('Image description') }}</label>
+			<textarea id="ai-sidekick-prompt" v-model="prompt" rows="4" :placeholder="tr('For example: a lighthouse by the sea in a storm, oil painting')" @keydown.ctrl.enter="run" />
 			<div class="row">
 				<ModelSelect v-model="model" type="image" :label="tr('Model')" />
 				<NcButton v-if="busy" @click="controller.abort()">{{ tr('Stop') }}</NcButton>

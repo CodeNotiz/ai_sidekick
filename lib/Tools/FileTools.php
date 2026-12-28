@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Tools;
+namespace OCA\AiSidekick\Tools;
 
-use OCA\MammouthAssistant\Service\AdminConfig;
-use OCA\MammouthAssistant\Service\AppException;
-use OCA\MammouthAssistant\Service\FileService;
+use OCA\AiSidekick\Service\AdminConfig;
+use OCA\AiSidekick\Service\AppException;
+use OCA\AiSidekick\Service\FileService;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Controller;
+namespace OCA\AiSidekick\Controller;
 
-use OCA\MammouthAssistant\AppInfo\Application;
-use OCA\MammouthAssistant\Db\ChatRepository;
-use OCA\MammouthAssistant\Http\EventStreamResponse;
-use OCA\MammouthAssistant\Service\AppException;
-use OCA\MammouthAssistant\Service\AssistantService;
-use OCA\MammouthAssistant\Service\CalendarService;
-use OCA\MammouthAssistant\Service\FileService;
-use OCA\MammouthAssistant\Service\MammouthClient;
-use OCA\MammouthAssistant\Service\ModelService;
-use OCA\MammouthAssistant\Service\SettingsService;
+use OCA\AiSidekick\AppInfo\Application;
+use OCA\AiSidekick\Db\ChatRepository;
+use OCA\AiSidekick\Http\EventStreamResponse;
+use OCA\AiSidekick\Service\AppException;
+use OCA\AiSidekick\Service\AssistantService;
+use OCA\AiSidekick\Service\CalendarService;
+use OCA\AiSidekick\Service\FileService;
+use OCA\AiSidekick\Service\MammouthClient;
+use OCA\AiSidekick\Service\ModelService;
+use OCA\AiSidekick\Service\SettingsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;

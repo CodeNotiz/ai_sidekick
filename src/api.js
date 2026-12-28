@@ -4,7 +4,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { tr } from './l10n.js'
 
-const url = (path) => generateUrl('/apps/mammouth_assistant/api' + path)
+const url = (path) => generateUrl('/apps/ai_sidekick/api' + path)
 
 async function call(method, path, data) {
 	try {

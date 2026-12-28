@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Không thể đọc %s. Tệp có thể bị hỏng hoặc được bảo vệ.",
     "%s is larger than 25 MB.": "%s lớn hơn 25 MB.",

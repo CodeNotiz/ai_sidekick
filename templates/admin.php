@@ -1,4 +1,4 @@
 <?php
 // SPDX-License-Identifier: AGPL-3.0-or-later
 ?>
-<div id="mammouth-admin"></div>
+<div id="ai-sidekick-admin"></div>

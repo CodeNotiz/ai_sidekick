@@ -3,7 +3,7 @@
 # Signiert ein fertiges Paket für den Nextcloud App Store.
 #
 # Aufruf:   bash appstore-package.sh [Paket] [Container] [Ordner mit Schlüssel und Zertifikat]
-# Beispiel: bash appstore-package.sh mammouth_assistant.tar.gz nextcloud-app ~/.nextcloud/certificates
+# Beispiel: bash appstore-package.sh ai_sidekick.tar.gz nextcloud-app ~/.nextcloud/certificates
 #
 # Das signierte Paket liegt danach im Ordner appstore neben diesem Skript. Die Ausgabe
 # zeigt die Signaturen für die Webseite. Der private Schlüssel wird nie angezeigt. Für das
@@ -12,7 +12,7 @@
 set -Eeuo pipefail
 umask 077
 
-APP="mammouth_assistant"
+APP="ai_sidekick"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE="${1:-$HERE/$APP.tar.gz}"
 CONTAINER="${2:-nextcloud-app}"
@@ -68,7 +68,7 @@ OWNER="$(docker exec -u 0 "$CONTAINER" stat -c %u config/config.php)" || fail "I
 
 info "Signiere $APP $VERSION"
 WORK="$(mktemp -d)"
-INSIDE="$(in_container mktemp -d /tmp/mammouth-sign.XXXXXX)"
+INSIDE="$(in_container mktemp -d /tmp/ai-sidekick-sign.XXXXXX)"
 docker exec -i -u "$OWNER" "$CONTAINER" tar xzf - -C "$INSIDE" < "$PACKAGE"
 docker exec -i -u "$OWNER" "$CONTAINER" sh -c 'umask 077; cat > "$1"' sh "$INSIDE/app.key" < "$KEY"
 docker exec -i -u "$OWNER" "$CONTAINER" sh -c 'cat > "$1"' sh "$INSIDE/app.crt" < "$CRT"

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
-use OCA\MammouthAssistant\Db\ChatRepository;
-use OCA\MammouthAssistant\Http\EventStreamResponse;
-use OCA\MammouthAssistant\Tools\ToolService;
+use OCA\AiSidekick\Db\ChatRepository;
+use OCA\AiSidekick\Http\EventStreamResponse;
+use OCA\AiSidekick\Tools\ToolService;
 use OCP\IL10N;
 use OCP\IUserManager;
 

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Migration;
+namespace OCA\AiSidekick\Migration;
 
-use OCA\MammouthAssistant\Service\AiTagService;
+use OCA\AiSidekick\Service\AiTagService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 

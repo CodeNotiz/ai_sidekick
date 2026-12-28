@@ -11,12 +11,12 @@ async function open(nodes) {
 	try {
 		(await import('./overlay.js')).openWindow(hash)
 	} catch {
-		window.location.href = generateUrl('/apps/mammouth_assistant/') + hash
+		window.location.href = generateUrl('/apps/ai_sidekick/') + hash
 	}
 }
 
 registerFileAction({
-	id: 'mammouth-assistant-ask',
+	id: 'ai-sidekick-ask',
 	displayName: () => tr('Ask Mammouth'),
 	iconSvgInline: () => icon,
 	order: 50,

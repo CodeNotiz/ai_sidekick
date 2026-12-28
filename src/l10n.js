@@ -2,7 +2,7 @@
 import { getCanonicalLocale, getLanguage, translate } from '@nextcloud/l10n'
 
 /** Übersetzen ohne HTML-Maskierung, die übernimmt Vue. Sonst stünde „&amp;“ in Chat-Titeln. */
-export const tr = (text, vars = {}) => translate('mammouth_assistant', text, vars, undefined, { escape: false, sanitize: false })
+export const tr = (text, vars = {}) => translate('ai_sidekick', text, vars, undefined, { escape: false, sanitize: false })
 
 export const locale = getCanonicalLocale()
 

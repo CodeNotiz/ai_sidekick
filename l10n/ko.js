@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "%s 파일을 읽을 수 없습니다. 파일이 손상되었거나 보호되어 있을 수 있습니다.",
     "%s is larger than 25 MB.": "%s 파일이 25MB보다 큽니다.",

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
 use OCP\AppFramework\Http;
 use OCP\Files\File;
@@ -114,7 +114,7 @@ class FileService {
 			$this->aiTag->assign($file['fileId']);
 		} catch (\Throwable $e) {
 			// Ohne Schlagwort ist das Bild trotzdem gespeichert.
-			$this->logger->warning('KI-Schlagwort konnte nicht gesetzt werden', ['exception' => $e, 'app' => 'mammouth_assistant']);
+			$this->logger->warning('KI-Schlagwort konnte nicht gesetzt werden', ['exception' => $e, 'app' => 'ai_sidekick']);
 		}
 		return $file;
 	}
@@ -196,7 +196,7 @@ class FileService {
 	}
 
 	private function office(string $data, string $type): string {
-		$path = tempnam(sys_get_temp_dir(), 'mammouth');
+		$path = tempnam(sys_get_temp_dir(), 'ai_sidekick');
 		$zip = new \ZipArchive();
 		try {
 			file_put_contents($path, $data);

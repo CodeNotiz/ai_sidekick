@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
 use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\Utils;
-use OCA\MammouthAssistant\AppInfo\Application;
+use OCA\AiSidekick\AppInfo\Application;
 use OCP\AppFramework\Http;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -210,7 +210,7 @@ class MammouthClient {
 
 	private function baseUrl(): string {
 		// Nur per occ änderbar, gedacht für Tests:
-		// occ config:app:set mammouth_assistant base_url --value https://…/v1
+		// occ config:app:set ai_sidekick base_url --value https://…/v1
 		return rtrim($this->appConfig->getValueString(Application::APP_ID, 'base_url', self::BASE_URL), '/');
 	}
 

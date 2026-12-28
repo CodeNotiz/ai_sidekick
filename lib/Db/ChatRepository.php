@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Db;
+namespace OCA\AiSidekick\Db;
 
-use OCA\MammouthAssistant\Service\AppException;
+use OCA\AiSidekick\Service\AppException;
 use OCP\AppFramework\Http;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -25,7 +25,7 @@ class ChatRepository {
 
 	public function listForUser(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('id', 'title', 'model', 'updated_at')->from('mammouth_chats')
+		$qb->select('id', 'title', 'model', 'updated_at')->from('ai_sidekick_chats')
 			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
 			->orderBy('updated_at', 'DESC')->addOrderBy('id', 'DESC')
 			->setMaxResults(500);
@@ -49,8 +49,8 @@ class ChatRepository {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('c.id', 'c.title', 'c.model', 'c.updated_at')
 			->selectAlias($qb->func()->min('m.id'), 'message_id')
-			->from('mammouth_chats', 'c')
-			->leftJoin('c', 'mammouth_messages', 'm', $qb->expr()->eq('m.chat_id', 'c.id'))
+			->from('ai_sidekick_chats', 'c')
+			->leftJoin('c', 'ai_sidekick_messages', 'm', $qb->expr()->eq('m.chat_id', 'c.id'))
 			->where($qb->expr()->eq('c.user_id', $qb->createNamedParameter($userId)))
 			->groupBy('c.id', 'c.title', 'c.model', 'c.updated_at')
 			->orderBy('c.updated_at', 'DESC')->addOrderBy('c.id', 'DESC')
@@ -76,7 +76,7 @@ class ChatRepository {
 			return [];
 		}
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('id', 'content')->from('mammouth_messages')
+		$qb->select('id', 'content')->from('ai_sidekick_messages')
 			->where($qb->expr()->in('id', $qb->createNamedParameter($messageIds, IQueryBuilder::PARAM_INT_ARRAY)));
 		$result = $qb->executeQuery();
 		$texts = [];
@@ -102,7 +102,7 @@ class ChatRepository {
 
 	public function get(int $chatId, string $userId): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('id', 'title', 'model', 'updated_at')->from('mammouth_chats')
+		$qb->select('id', 'title', 'model', 'updated_at')->from('ai_sidekick_chats')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)));
 		$result = $qb->executeQuery();
@@ -116,7 +116,7 @@ class ChatRepository {
 
 	public function create(string $userId, string $title, string $model): int {
 		$qb = $this->db->getQueryBuilder();
-		$qb->insert('mammouth_chats')->values([
+		$qb->insert('ai_sidekick_chats')->values([
 			'user_id' => $qb->createNamedParameter($userId),
 			'title' => $qb->createNamedParameter(mb_substr($title, 0, 200)),
 			'model' => $qb->createNamedParameter($model),
@@ -128,7 +128,7 @@ class ChatRepository {
 
 	public function rename(int $chatId, string $title): void {
 		$qb = $this->db->getQueryBuilder();
-		$qb->update('mammouth_chats')
+		$qb->update('ai_sidekick_chats')
 			->set('title', $qb->createNamedParameter(mb_substr($title, 0, 200)))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
@@ -136,7 +136,7 @@ class ChatRepository {
 
 	public function touch(int $chatId, string $model): void {
 		$qb = $this->db->getQueryBuilder();
-		$qb->update('mammouth_chats')
+		$qb->update('ai_sidekick_chats')
 			->set('model', $qb->createNamedParameter($model))
 			->set('updated_at', $qb->createNamedParameter(time(), IQueryBuilder::PARAM_INT))
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)));
@@ -144,7 +144,7 @@ class ChatRepository {
 	}
 
 	public function delete(int $chatId): void {
-		foreach (['mammouth_messages' => 'chat_id', 'mammouth_chats' => 'id'] as $table => $column) {
+		foreach (['ai_sidekick_messages' => 'chat_id', 'ai_sidekick_chats' => 'id'] as $table => $column) {
 			$qb = $this->db->getQueryBuilder();
 			$qb->delete($table)
 				->where($qb->expr()->eq($column, $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)));
@@ -164,7 +164,7 @@ class ChatRepository {
 	/** Alle Nachrichten eines Chats, inklusive Dateitext. */
 	public function messages(int $chatId): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')->from('mammouth_messages')
+		$qb->select('*')->from('ai_sidekick_messages')
 			->where($qb->expr()->eq('chat_id', $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)))
 			->orderBy('id', 'ASC');
 		$result = $qb->executeQuery();
@@ -189,7 +189,7 @@ class ChatRepository {
 		?string $model = null, ?float $cost = null, ?string $finish = null, array $steps = [],
 	): int {
 		$qb = $this->db->getQueryBuilder();
-		$qb->insert('mammouth_messages')->values([
+		$qb->insert('ai_sidekick_messages')->values([
 			'chat_id' => $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT),
 			'role' => $qb->createNamedParameter($role),
 			'content' => $qb->createNamedParameter($content),
@@ -207,7 +207,7 @@ class ChatRepository {
 
 	public function deleteMessage(int $messageId): void {
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete('mammouth_messages')
+		$qb->delete('ai_sidekick_messages')
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($messageId, IQueryBuilder::PARAM_INT)));
 		$qb->executeStatement();
 	}

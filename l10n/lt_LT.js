@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Nepavyksta perskaityti %s. Failas gali būti sugadintas arba apsaugotas.",
     "%s is larger than 25 MB.": "%s yra didesnis nei 25 MB.",

@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
 #
 # Spielt die App „Assistent (API von Mammouth.ai)“ in einen Nextcloud-Container ein.
-# Funktioniert für Updates und für die erste Installation.
+# Funktioniert für Updates und für die erste Installation. Ist noch die frühere App
+# mammouth_assistant aktiv, werden ihre Daten kopiert und sie wird danach abgeschaltet.
 #
-# Aufruf:   bash mammouth-update.sh [Paket] [Container]
-# Beispiel: bash mammouth-update.sh /root/mammouth_assistant.tar.gz nextcloud-app
+# Aufruf:   bash ai-sidekick-update.sh [Paket] [Container]
+# Beispiel: bash ai-sidekick-update.sh /root/ai_sidekick.tar.gz nextcloud-app
 #
-# Ohne Angaben: mammouth_assistant.tar.gz neben diesem Skript, Container nextcloud-app.
+# Ohne Angaben: ai_sidekick.tar.gz neben diesem Skript, Container nextcloud-app.
 
 set -Eeuo pipefail
 
-APP="mammouth_assistant"
+APP="ai_sidekick"
+OLD_APP="mammouth_assistant" # so hieß die App bis Version 1.6.2
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGE="${1:-$HERE/$APP.tar.gz}"
 CONTAINER="${2:-nextcloud-app}"
-BACKUP_DIR="$HERE/mammouth-backups"
+BACKUP_DIR="$HERE/ai-sidekick-backups"
 KEEP_BACKUPS=5
 
-TMP="/tmp/$APP-update"
+STAGE="/tmp/$APP-update"
 BACKUP=""
 SWAPPED=0
 
@@ -42,7 +44,7 @@ cleanup() {
 			printf 'Das hat nicht geklappt. Die Sicherung liegt hier: %s\n' "$BACKUP" >&2
 		fi
 	fi
-	in_container rm -rf "$TMP" >/dev/null 2>&1 || true
+	in_container rm -rf "$STAGE" >/dev/null 2>&1 || true
 	exit "$code"
 }
 
@@ -59,7 +61,7 @@ if grep -qvE "^$APP(/|\$)" <<<"$CONTENT" || grep -qE '(^|/)\.\.(/|$)' <<<"$CONTE
 fi
 for file in appinfo/info.xml vendor/autoload.php "js/$APP-main.mjs"; do
 	grep -qxF "$APP/$file" <<<"$CONTENT" \
-		|| fail "Im Paket fehlt $file. Das Archiv \"Source code\" von GitHub geht nicht, nimm mammouth_assistant.tar.gz."
+		|| fail "Im Paket fehlt $file. Das Archiv \"Source code\" von GitHub geht nicht, nimm ai_sidekick.tar.gz."
 done
 NEW="$(package_version)"
 [[ -n "$NEW" ]] || fail "Im Paket steht keine Versionsnummer."
@@ -107,23 +109,30 @@ fi
 # --- Einspielen ---------------------------------------------------------------
 
 info "Paket in den Container kopieren und entpacken"
-in_container rm -rf "$TMP"
-in_container mkdir -p "$TMP"
-docker exec -i -u 0 "$CONTAINER" tar xzf - -C "$TMP" < "$PACKAGE"
-in_container chown -R "$OWNER" "$TMP/$APP"
+in_container rm -rf "$STAGE"
+in_container mkdir -p "$STAGE"
+docker exec -i -u 0 "$CONTAINER" tar xzf - -C "$STAGE" < "$PACKAGE"
+in_container chown -R "$OWNER" "$STAGE/$APP"
 
-if [[ -n "$OLD" ]] && in_container diff -rq "$TMP/$APP" "$TARGET" >/dev/null 2>&1; then
+if [[ -n "$OLD" ]] && in_container diff -rq "$STAGE/$APP" "$TARGET" >/dev/null 2>&1; then
 	echo "Hinweis: Das Paket ist Datei für Datei gleich mit dem, was schon installiert ist."
 fi
 
 info "Dateien austauschen"
 SWAPPED=1
 in_container rm -rf "$TARGET"
-in_container mv "$TMP/$APP" "$TARGET"
+in_container mv "$STAGE/$APP" "$TARGET"
 
 if [[ -z "$OLD" ]]; then
 	info "App aktivieren"
-	occ app:enable "$APP"
+	# Galt die frühere App nur für bestimmte Gruppen, gilt das auch für die neue.
+	GROUPS_ARGS=()
+	while IFS= read -r group; do
+		[[ -z "$group" ]] || GROUPS_ARGS+=("--groups=$group")
+	done < <(docker exec -u "$OWNER" "$CONTAINER" php -r '
+		$g = json_decode($argv[1], true); if (is_array($g)) { echo implode("\n", $g), "\n"; }
+	' -- "$(occ config:app:get "$OLD_APP" enabled 2>/dev/null || true)")
+	occ app:enable "$APP" ${GROUPS_ARGS[@]+"${GROUPS_ARGS[@]}"}
 elif [[ "$(occ status --output=json)" == *'"needsDbUpgrade":true'* ]]; then
 	info "Nextcloud aktualisieren (occ upgrade)"
 	# Ab hier kann sich die Datenbank ändern. Alte Dateien zurückzuspielen würde dann schaden.
@@ -133,6 +142,14 @@ else
 	echo "Kein Datenbank-Update nötig."
 fi
 SWAPPED=0
+
+if [[ "$(occ app:list --enabled --output=json)" == *"\"$OLD_APP\""* ]]; then
+	info "Daten der früheren App $OLD_APP übernehmen"
+	occ "$APP:import-old-app" \
+		|| fail "Die Übernahme hat nicht geklappt. Die frühere App bleibt aktiv, ihre Daten sind unverändert."
+	occ app:disable "$OLD_APP"
+	echo "Die alten Daten sind noch da. Wie du sie löschst, steht in der README."
+fi
 
 # PHP merkt sich geladenen Code. Sanft neu laden, laufende Zugriffe werden dabei nicht abgebrochen.
 info "PHP neu laden"

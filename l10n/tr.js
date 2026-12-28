@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "%s okunamıyor. Dosya bozuk veya korumalı olabilir.",
     "%s is larger than 25 MB.": "%s 25 MB sınırından büyük.",

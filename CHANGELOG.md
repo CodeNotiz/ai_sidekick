@@ -2,6 +2,12 @@
 
 [Deutsch](CHANGELOG.de.md) · [Français](CHANGELOG.fr.md)
 
+## 1.7.0 – 2026-12-28
+
+- **New app ID `ai_sidekick`** (previously `mammouth_assistant`). To Nextcloud this is a new app. The name shown to users stays the same
+- New command `occ ai_sidekick:import-old-app` copies chats, API keys, templates and settings from the old app. The update script runs it for you
+- `occ ai_sidekick:delete-data --old-app` deletes what the old app has left behind
+
 ## 1.6.2 – 2026-12-28
 
 - The app is now called "Assistant (Mammouth.ai API)" and has its own logo. The app ID, chats and settings stay the same

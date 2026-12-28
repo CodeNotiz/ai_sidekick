@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Controller;
+namespace OCA\AiSidekick\Controller;
 
-use OCA\MammouthAssistant\AppInfo\Application;
-use OCA\MammouthAssistant\Service\SettingsService;
+use OCA\AiSidekick\AppInfo\Application;
+use OCA\AiSidekick\Service\SettingsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;

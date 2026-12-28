@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4e7d17db1cdd13e33b3487c6ec6103ee",
+    "content-hash": "0c9e7dd29a6231dfcf7b8ea64608990a",
     "packages": [
         {
             "name": "smalot/pdfparser",

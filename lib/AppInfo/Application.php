@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\AppInfo;
+namespace OCA\AiSidekick\AppInfo;
 
 use OCA\Files\Event\LoadAdditionalScriptsEvent;
-use OCA\MammouthAssistant\Listener\AllowFrameListener;
-use OCA\MammouthAssistant\Listener\LoadFilesScriptListener;
-use OCA\MammouthAssistant\Listener\LoadHeaderScriptListener;
-use OCA\MammouthAssistant\Listener\UserDeletedListener;
-use OCA\MammouthAssistant\Search\ChatSearchProvider;
+use OCA\AiSidekick\Listener\AllowFrameListener;
+use OCA\AiSidekick\Listener\LoadFilesScriptListener;
+use OCA\AiSidekick\Listener\LoadHeaderScriptListener;
+use OCA\AiSidekick\Listener\UserDeletedListener;
+use OCA\AiSidekick\Search\ChatSearchProvider;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -21,7 +21,7 @@ use OCP\Security\CSP\AddContentSecurityPolicyEvent;
 use OCP\User\Events\UserDeletedEvent;
 
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'mammouth_assistant';
+	public const APP_ID = 'ai_sidekick';
 
 	public function __construct() {
 		parent::__construct(self::APP_ID);

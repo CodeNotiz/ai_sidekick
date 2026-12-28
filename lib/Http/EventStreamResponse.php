@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Http;
+namespace OCA\AiSidekick\Http;
 
-use OCA\MammouthAssistant\Service\AppException;
-use OCA\MammouthAssistant\Service\ClientGoneException;
+use OCA\AiSidekick\Service\AppException;
+use OCA\AiSidekick\Service\ClientGoneException;
 use OCP\AppFramework\Http\ICallbackResponse;
 use OCP\AppFramework\Http\IOutput;
 use OCP\AppFramework\Http\Response;
@@ -43,7 +43,7 @@ class EventStreamResponse extends Response implements ICallbackResponse {
 		} catch (AppException $e) {
 			$this->write(['error' => $e->getMessage()]);
 		} catch (\Throwable $e) {
-			$this->logger->error('Unerwarteter Fehler im Assistenten', ['exception' => $e, 'app' => 'mammouth_assistant']);
+			$this->logger->error('Unerwarteter Fehler im Assistenten', ['exception' => $e, 'app' => 'ai_sidekick']);
 			$this->write(['error' => $this->unexpectedError]);
 		}
 	}

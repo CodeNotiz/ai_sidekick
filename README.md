@@ -61,17 +61,17 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 
 ## Installation
 
-Download `mammouth_assistant.tar.gz` from the [latest release](https://github.com/CodeNotiz/mammouth_assistant/releases/latest). The *Source code* archives do not run without a build.
+Download `ai_sidekick.tar.gz` from the [latest release](https://github.com/CodeNotiz/ai_sidekick/releases/latest). The *Source code* archives do not run without a build.
 
 ### Docker
 
 Replace `nextcloud` with the name of your container:
 
 ```bash
-docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
-docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
-docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
-docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
+docker cp ai_sidekick.tar.gz nextcloud:/tmp/
+docker exec nextcloud tar xzf /tmp/ai_sidekick.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/ai_sidekick
+docker exec -u www-data nextcloud php occ app:enable ai_sidekick
 ```
 
 ### Without Docker
@@ -79,9 +79,9 @@ docker exec -u www-data nextcloud php occ app:enable mammouth_assistant
 Run this in your Nextcloud folder. Adjust the apps folder and the web server user if yours differ:
 
 ```bash
-sudo tar xzf /path/to/mammouth_assistant.tar.gz -C apps
-sudo chown -R www-data:www-data apps/mammouth_assistant
-sudo -u www-data php occ app:enable mammouth_assistant
+sudo tar xzf /path/to/ai_sidekick.tar.gz -C apps
+sudo chown -R www-data:www-data apps/ai_sidekick
+sudo -u www-data php occ app:enable ai_sidekick
 ```
 
 ## Getting started
@@ -140,7 +140,7 @@ There is no shared API key. Every user needs their own.
 You can also limit the app to certain groups:
 
 ```bash
-php occ app:enable mammouth_assistant --groups=staff
+php occ app:enable ai_sidekick --groups=staff
 ```
 
 ## Supported files
@@ -167,30 +167,47 @@ Up to 10 files per message, 25 MB each. Only the first 300,000 characters of a v
 
 ### With the script
 
-[`scripts/mammouth-update.sh`](scripts/mammouth-update.sh) does all the steps for Docker installations. It checks the package, backs up the old app files and restores them if replacing the files fails. Its messages are in German. Put it in the same folder as `mammouth_assistant.tar.gz` on the Docker host and pass the package and the name of your container:
+[`scripts/ai-sidekick-update.sh`](scripts/ai-sidekick-update.sh) does all the steps for Docker installations. It checks the package, backs up the old app files and restores them if replacing the files fails. Its messages are in German. Put it in the same folder as `ai_sidekick.tar.gz` on the Docker host and pass the package and the name of your container:
 
 ```bash
-bash mammouth-update.sh mammouth_assistant.tar.gz nextcloud
+bash ai-sidekick-update.sh ai_sidekick.tar.gz nextcloud
 ```
 
 ### By hand
 
 ```bash
-docker cp mammouth_assistant.tar.gz nextcloud:/tmp/
-docker exec nextcloud rm -rf /var/www/html/custom_apps/mammouth_assistant
-docker exec nextcloud tar xzf /tmp/mammouth_assistant.tar.gz -C /var/www/html/custom_apps
-docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/mammouth_assistant
+docker cp ai_sidekick.tar.gz nextcloud:/tmp/
+docker exec nextcloud rm -rf /var/www/html/custom_apps/ai_sidekick
+docker exec nextcloud tar xzf /tmp/ai_sidekick.tar.gz -C /var/www/html/custom_apps
+docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/ai_sidekick
 docker exec -u www-data nextcloud php occ upgrade
 ```
 
 Chats and settings are kept. Delete only the folder and do not use `occ app:remove` for updates.
+
+### Switching from mammouth_assistant
+
+Up to version 1.6.2 the app ID was `mammouth_assistant`. To Nextcloud, `ai_sidekick` is a new app. The update script installs it, copies chats, API keys, templates and settings, and disables the old app. To do it by hand, unpack the new app and run:
+
+```bash
+docker exec -u www-data nextcloud php occ app:enable ai_sidekick
+docker exec -u www-data nextcloud php occ ai_sidekick:import-old-app
+docker exec -u www-data nextcloud php occ app:disable mammouth_assistant
+```
+
+Then check that everything is there. After that you can delete the old app and its data. This cannot be undone:
+
+```bash
+docker exec -it -u www-data nextcloud php occ app:remove mammouth_assistant
+docker exec -it -u www-data nextcloud php occ ai_sidekick:delete-data --old-app
+```
 
 ### Removing the app
 
 Disabling or removing the app keeps all chats and settings in the database. To delete them as well, run this command **before** removing the app. It asks for confirmation and cannot be undone. Files saved in Nextcloud are kept:
 
 ```bash
-docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
+docker exec -it -u www-data nextcloud php occ ai_sidekick:delete-data
 ```
 
 ## Troubleshooting
@@ -205,15 +222,15 @@ docker exec -it -u www-data nextcloud php occ mammouth_assistant:delete-data
 
 **"The answer reached the maximum length."** Increase the maximum answer length in the settings.
 
-**Mammouth reports an error.** Used-up credit, limits and similar problems are shown to the user and not logged as errors. Please open an [issue](https://github.com/CodeNotiz/mammouth_assistant/issues) for unexpected errors and include the entry from the Nextcloud log. Remove API keys and personal data first.
+**Mammouth reports an error.** Used-up credit, limits and similar problems are shown to the user and not logged as errors. Please open an [issue](https://github.com/CodeNotiz/ai_sidekick/issues) for unexpected errors and include the entry from the Nextcloud log. Remove API keys and personal data first.
 
 ## Development
 
 The backend is written in PHP, the interface in Vue 3 with the Nextcloud components. You need Composer and Node.js 22 or newer:
 
 ```bash
-git clone https://github.com/CodeNotiz/mammouth_assistant.git
-cd mammouth_assistant
+git clone https://github.com/CodeNotiz/ai_sidekick.git
+cd ai_sidekick
 composer install --no-dev
 npm install
 npm run build
@@ -222,7 +239,7 @@ npm run build
 `js/` and `vendor/` are created by the build and are not part of the repository. To create the package, run this in the parent folder:
 
 ```bash
-tar czf mammouth_assistant.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts mammouth_assistant
+tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts ai_sidekick
 ```
 
 ### Translations

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Tools;
+namespace OCA\AiSidekick\Tools;
 
 /**
  * Eine Quelle von Werkzeugen, die der Nutzer im Chat an- und abwählen kann.
@@ -28,7 +28,7 @@ interface ToolSource {
 
 	/**
 	 * @return array Ergebnis für das Modell, wird als JSON übergeben
-	 * @throws \OCA\MammouthAssistant\Service\AppException
+	 * @throws \OCA\AiSidekick\Service\AppException
 	 */
 	public function call(string $userId, string $tool, array $arguments, \DateTimeZone $zone): array;
 }

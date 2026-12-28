@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Service;
+namespace OCA\AiSidekick\Service;
 
-use OCA\MammouthAssistant\AppInfo\Application;
+use OCA\AiSidekick\AppInfo\Application;
 use OCP\AppFramework\Http;
 use OCP\ICache;
 use OCP\ICacheFactory;

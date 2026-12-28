@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "mammouth_assistant",
+    "ai_sidekick",
     {
     "%s cannot be read. It may be damaged or protected.": "Δεν είναι δυνατή η ανάγνωση του %s. Το αρχείο ίσως είναι κατεστραμμένο ή προστατευμένο.",
     "%s is larger than 25 MB.": "Το %s υπερβαίνει τα 25 MB.",

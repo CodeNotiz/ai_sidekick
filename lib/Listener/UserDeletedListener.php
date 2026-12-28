@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\MammouthAssistant\Listener;
+namespace OCA\AiSidekick\Listener;
 
-use OCA\MammouthAssistant\Db\ChatRepository;
+use OCA\AiSidekick\Db\ChatRepository;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\User\Events\UserDeletedEvent;
