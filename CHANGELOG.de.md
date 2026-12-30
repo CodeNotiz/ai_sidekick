@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · [Français](CHANGELOG.fr.md)
 
+## 1.8.2 – 2026-12-30
+
+- Der Assistent kann jetzt **Termine anlegen und ändern, Kontakte anlegen und neue Dateien speichern**. Er zeigt vorher alle Angaben, und erst deine Bestätigung ändert etwas. Löschen und Überschreiben ist nicht möglich
+- **Antworten als Word-Dokument** (.docx) oder Textdatei speichern, Tabellen auch als **Excel-Datei** (.xlsx)
+- Neue Dateien können Word-Dokumente, Excel-, Text-, Markdown- oder CSV-Dateien sein
+- Neuer Schalter *Änderungen in Nextcloud* für Administratoren
+
 ## 1.7.0 – 2026-12-28
 
 - **Neue App-ID `ai_sidekick`** (bisher `mammouth_assistant`). Für Nextcloud ist das eine neue App. Der sichtbare Name bleibt gleich

@@ -11,7 +11,7 @@ class Tool {
 	/**
 	 * @param string $name eindeutig über alle Quellen, höchstens 64 Zeichen aus a-z, 0-9 und _
 	 * @param array $schema JSON-Schema der Angaben
-	 * @param bool $readOnly false, wenn der Aufruf etwas verändert oder verschickt
+	 * @param bool $readOnly false, wenn der Aufruf etwas ändert. Dann muss die Quelle eine ActionSource sein
 	 */
 	public function __construct(
 		public readonly string $name,

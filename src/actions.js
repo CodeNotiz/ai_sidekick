@@ -12,10 +12,10 @@ export async function copy(text) {
 	}
 }
 
-export async function save(content) {
+export async function save(content, format) {
 	const name = content.split('\n').map((line) => line.replace(/[#*`_|>-]/g, '').trim()).find(Boolean) ?? tr('Text')
 	try {
-		const file = await api.post('/save', { name, content })
+		const file = await api.post('/save', { name, content, format })
 		showSuccess(tr('Saved to {path}', { path: file.path }))
 	} catch (error) {
 		showError(error.message)

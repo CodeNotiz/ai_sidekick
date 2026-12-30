@@ -29,7 +29,9 @@ Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die Op
 - **Dateien:** im Chat anhängen oder in der Dateien-App *Mammouth fragen* wählen.
 - **Vorlagen:** häufig genutzte Anweisungen speichern und in eine Nachricht einfügen. Administratoren können Vorlagen für alle bereitstellen.
 - **Suche:** Chats nach Titel und Nachrichtentext finden, in der App oder über die Nextcloud-Suche. Der Inhalt angehängter Dateien wird nicht durchsucht.
-- **Zugriff auf Nextcloud:** Wenn du es erlaubst, schlägt der Assistent beim Antworten selbst in Terminen, Kontakten und Dateien nach. Du wählst, welche Daten er durchsuchen darf, und die Antwort zeigt, was er nachgesehen hat. Er kann nur lesen, nichts ändern.
+- **Zugriff auf Nextcloud:** Wenn du es erlaubst, schlägt der Assistent beim Antworten selbst in Terminen, Kontakten und Dateien nach. Du wählst, welche Daten er durchsuchen darf, und die Antwort zeigt, was er nachgesehen hat.
+- **Änderungen nach Bestätigung:** Lass den Assistenten einen Termin anlegen oder verschieben, einen Kontakt anlegen oder eine Datei speichern. Er zeigt genau, was er schreiben will, und ohne deine Bestätigung passiert nichts. Löschen und überschreiben kann er nicht, auch keine Serientermine oder Termine mit Teilnehmern ändern.
+- **Als Dokument speichern:** Jede Antwort lässt sich mit einem Klick als Textdatei oder Word-Dokument (.docx) in Nextcloud ablegen. Tabellen in einer Antwort gehen auch als Excel-Datei (.xlsx), mit echten Zahlen, Datumswerten und einfachen Formeln.
 - **Kalender:** Termine in einer Antwort finden, prüfen und in einen Nextcloud-Kalender übernehmen. Ohne Bestätigung wird nichts eingetragen, und niemand wird eingeladen.
 - **Öffnet sich als Fenster** über der aktuellen Seite, du musst Dateien oder Einstellungen also nicht verlassen.
 - **Textwerkzeuge:** übersetzen, umschreiben, korrigieren und zusammenfassen.
@@ -37,6 +39,13 @@ Die App ist eigenständig. Sie braucht weder den Nextcloud Assistant noch die Op
 - **Kosten:** Der Preis jeder Antwort wird angezeigt, sofern Mammouth ihn mitliefert.
 - **Ein Schlüssel pro Nutzer:** Jeder trägt seinen eigenen Mammouth-API-Schlüssel ein und nutzt sein eigenes Guthaben.
 - **Sprachen:** Englisch und 45 weitere Sprachversionen, auch von rechts nach links.
+
+<details>
+<summary>Bildschirmfoto von Änderungen, die auf Bestätigung warten</summary>
+
+![Termin und Word-Dokument warten auf Bestätigung, Beispielinhalt](docs/screenshots/actions.png)
+
+</details>
 
 <details>
 <summary>Bildschirmfoto der Textwerkzeuge</summary>
@@ -119,7 +128,7 @@ Administratoren finden in den Verwaltungseinstellungen den Bereich *Assistent (A
 
 | Einstellung | Vorgabe | Hinweis |
 |---|---|---|
-| Symbol in der Kopfleiste, Chats, Dateiauswertung, Textwerkzeuge, Bilder, Kalender, Zugriff auf Nextcloud | an | Einzeln abschaltbar. Abgeschaltete Funktionen sind auch auf dem Server gesperrt, gespeicherte Chats bleiben lesbar |
+| Symbol in der Kopfleiste, Chats, Dateiauswertung, Textwerkzeuge, Bilder, Kalender, Zugriff auf Nextcloud, Änderungen in Nextcloud | an | Einzeln abschaltbar. Abgeschaltete Funktionen sind auch auf dem Server gesperrt, gespeicherte Chats bleiben lesbar |
 | Modelle, Antwortlänge und Ordner | siehe oben | Gelten für Nutzer, die selbst nichts anderes eingestellt haben |
 | Erlaubte Modelle | alle | Getrennt für Chat und Texte sowie für Bilder. Die Vorgabemodelle sind immer erlaubt. Ist eine Liste gesetzt, müssen neue Modelle von Mammouth dort ergänzt werden |
 | Anweisungen für alle Chats | leer | Haben Vorrang vor denen der Nutzer, `{user}` wird zum Anzeigenamen |
@@ -133,7 +142,7 @@ Einen gemeinsamen API-Schlüssel gibt es nicht. Jeder Nutzer braucht seinen eige
 <details>
 <summary>Bildschirmfoto der Verwaltungsseite</summary>
 
-![Verwaltungseinstellungen](docs/screenshots/admin.png)
+![Verwaltungseinstellungen](docs/screenshots/administration.png)
 
 </details>
 
@@ -239,7 +248,7 @@ npm run build
 `js/` und `vendor/` entstehen beim Build und liegen nicht im Repository. Das Paket packst du vom übergeordneten Ordner aus:
 
 ```bash
-tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts ai_sidekick
+tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=.github --exclude=docs --exclude=scripts ai_sidekick
 ```
 
 ### Übersetzungen
@@ -248,4 +257,4 @@ Jede Sprache hat in `l10n/` eine `.js`- und eine `.json`-Datei mit gleichem Inha
 
 ## Lizenz
 
-[AGPL-3.0-or-later](COPYING). Der Name Mammouth gehört Mammouth AI und fällt nicht unter diese Lizenz. PDF-Dateien liest die App mit [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
+[AGPL-3.0-or-later](COPYING). Der Name Mammouth gehört Mammouth AI und fällt nicht unter diese Lizenz. PDF-Dateien liest die App mit [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0), Markdown für Word- und Excel-Dateien mit [Parsedown](https://github.com/erusev/parsedown) (MIT).

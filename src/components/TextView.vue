@@ -26,7 +26,7 @@
 				<textarea id="ai-sidekick-result" v-model="result" :readonly="busy" :placeholder="busy ? tr('Loading …') : ''" />
 				<div class="row">
 					<NcButton :disabled="!result || busy" @click="copy(result)">{{ tr('Copy') }}</NcButton>
-					<NcButton :disabled="!result || busy" @click="save(result)">{{ tr('Save to Nextcloud') }}</NcButton>
+					<SaveMenu :content="result" :disabled="!result || busy" named />
 					<span class="cost">{{ cost }}</span>
 				</div>
 			</section>
@@ -41,7 +41,8 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import ModelSelect from './ModelSelect.vue'
-import { copy, save } from '../actions.js'
+import SaveMenu from './SaveMenu.vue'
+import { copy } from '../actions.js'
 import { api } from '../api.js'
 import { languages, tr } from '../l10n.js'
 import { formatCost, store } from '../store.js'

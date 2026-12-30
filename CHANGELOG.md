@@ -2,6 +2,13 @@
 
 [Deutsch](CHANGELOG.de.md) · [Français](CHANGELOG.fr.md)
 
+## 1.8.2 – 2026-12-30
+
+- The assistant can now **create and change events, create contacts and save new files**. It shows every detail first, and nothing is changed until you confirm it. Deleting and overwriting are not possible
+- **Save answers as a Word document** (.docx) or text file, and tables as an **Excel file** (.xlsx)
+- The new files can be Word documents, Excel, text, Markdown or CSV files
+- New switch *Changes in Nextcloud* for administrators
+
 ## 1.7.0 – 2026-12-28
 
 - **New app ID `ai_sidekick`** (previously `mammouth_assistant`). To Nextcloud this is a new app. The name shown to users stays the same

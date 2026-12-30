@@ -29,7 +29,9 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 - **Files:** attach files in the chat or choose *Ask Mammouth* in the Files menu.
 - **Templates:** save instructions you use often and insert them into a message. Administrators can provide templates for everyone.
 - **Search:** find chats by title and message text, in the app or with the Nextcloud search. The content of attached files is not searched.
-- **Access to Nextcloud:** if you allow it, the assistant looks up events, contacts and files itself while answering. You choose which data it may search, and the answer shows what it looked up. It can only read, not change anything.
+- **Access to Nextcloud:** if you allow it, the assistant looks up events, contacts and files itself while answering. You choose which data it may search, and the answer shows what it looked up.
+- **Changes after confirmation:** ask the assistant to create or move an event, add a contact or save a file. It shows exactly what it is about to write, and nothing happens until you confirm. It cannot delete or overwrite anything, change recurring events or change events with participants.
+- **Save as a document:** save any answer as a text file or Word document (.docx) in Nextcloud with one click. Tables in an answer can also be saved as an Excel file (.xlsx), with real numbers, dates and simple formulas.
 - **Calendar:** find the events in an answer, check them and add them to a Nextcloud calendar. Nothing is added without your confirmation, and nobody is invited.
 - **Opens as a window** on top of the current page, so you do not have to leave your files or settings.
 - **Text tools:** translate, rewrite, correct and summarize.
@@ -37,6 +39,13 @@ This is a standalone app. It needs neither the Nextcloud Assistant nor the OpenA
 - **Costs:** the price of each answer is shown when Mammouth reports it.
 - **One key per user:** everyone enters their own Mammouth API key and uses their own credit.
 - **Languages:** English and 45 other translations, including right-to-left languages.
+
+<details>
+<summary>Screenshot of changes waiting for confirmation</summary>
+
+![Event and Word document waiting for confirmation, sample content](docs/screenshots/actions.png)
+
+</details>
 
 <details>
 <summary>Screenshot of the text tools</summary>
@@ -119,7 +128,7 @@ Administrators find the *Assistant (Mammouth.ai API)* section in the administrat
 
 | Setting | Default | Notes |
 |---|---|---|
-| Header icon, chats, file analysis, text tools, images, calendar, access to Nextcloud | on | Each can be turned off. Disabled features are blocked on the server too, saved chats stay readable |
+| Header icon, chats, file analysis, text tools, images, calendar, access to Nextcloud, changes in Nextcloud | on | Each can be turned off. Disabled features are blocked on the server too, saved chats stay readable |
 | Default models, answer length and folder | see above | Apply to users who have not chosen their own settings |
 | Allowed models | all | Separate lists for chat and text and for images. The default models are always allowed. New Mammouth models have to be added once a list is set |
 | Instructions for all chats | empty | Take precedence over the users' instructions, `{user}` becomes the display name |
@@ -133,7 +142,7 @@ There is no shared API key. Every user needs their own.
 <details>
 <summary>Screenshot of the administration page</summary>
 
-![Administration settings](docs/screenshots/admin.png)
+![Administration settings](docs/screenshots/administration.png)
 
 </details>
 
@@ -239,7 +248,7 @@ npm run build
 `js/` and `vendor/` are created by the build and are not part of the repository. To create the package, run this in the parent folder:
 
 ```bash
-tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts ai_sidekick
+tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=.github --exclude=docs --exclude=scripts ai_sidekick
 ```
 
 ### Translations
@@ -248,4 +257,4 @@ Each language has a `.js` and a `.json` file with the same content in `l10n/`. T
 
 ## License
 
-[AGPL-3.0-or-later](COPYING). The name Mammouth belongs to Mammouth AI and is not covered by this license. PDF files are read with [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
+[AGPL-3.0-or-later](COPYING). The name Mammouth belongs to Mammouth AI and is not covered by this license. PDF files are read with [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0), Markdown is parsed for Word and Excel files with [Parsedown](https://github.com/erusev/parsedown) (MIT).

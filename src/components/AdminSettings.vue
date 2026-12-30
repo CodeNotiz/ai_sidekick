@@ -9,6 +9,7 @@
 				<NcFormBoxSwitch v-model="values.files" :disabled="!values.chat">{{ tr('Analyze files') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.calendar" :disabled="!values.chat">{{ tr('Add events to the calendar') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.tools" :disabled="!values.chat">{{ tr('Access to calendar, contacts and files') }}</NcFormBoxSwitch>
+				<NcFormBoxSwitch v-model="values.actions" :disabled="!values.chat || !values.tools" :description="tr('Create and change events, create contacts and files. Users have to confirm every change.')">{{ tr('Changes in Nextcloud') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.text">{{ tr('Edit text') }}</NcFormBoxSwitch>
 				<NcFormBoxSwitch v-model="values.images">{{ tr('Generate images') }}</NcFormBoxSwitch>
 			</NcFormBox>

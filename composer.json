@@ -2,6 +2,7 @@
 	"name": "codenotiz/ai_sidekick",
 	"type": "project",
 	"license": "AGPL-3.0-or-later",
-	"require": { "php": ">=8.3", "smalot/pdfparser": "^2.12" },
+	"require": { "php": ">=8.3", "smalot/pdfparser": "^2.12",
+		"erusev/parsedown": "1.8.0" },
 	"config": { "optimize-autoloader": true, "autoloader-suffix": "AiSidekick" }
 }

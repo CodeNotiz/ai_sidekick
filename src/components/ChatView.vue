@@ -32,18 +32,17 @@
 							</li>
 						</ul>
 						<NcRichText v-if="message.content" class="message__text" :text="message.content" useExtendedMarkdown :autolink="true" :referenceLimit="0" />
-						<p v-else class="message__waiting" role="status">
+						<p v-else-if="!message.id" class="message__waiting" role="status">
 							<NcLoadingIcon :size="20" /> {{ waitText }}
 						</p>
+						<ActionCard v-for="(action, index) in message.actions" :key="action.id" :action="action" @update="message.actions[index] = $event" />
 						<p v-if="hints[message.finish]" class="message__hint">{{ hints[message.finish] }}</p>
 						<div v-if="message.id" class="message__meta">
-							<NcButton variant="tertiary" size="small" :aria-label="tr('Copy')" :title="tr('Copy')" @click="copy(message.content)">
+							<NcButton v-if="message.content" variant="tertiary" size="small" :aria-label="tr('Copy')" :title="tr('Copy')" @click="copy(message.content)">
 								<template #icon><NcIconSvgWrapper :path="mdiContentCopy" :size="18" /></template>
 							</NcButton>
-							<NcButton variant="tertiary" size="small" :aria-label="tr('Save to Nextcloud')" :title="tr('Save to Nextcloud')" @click="save(message.content)">
-								<template #icon><NcIconSvgWrapper :path="mdiContentSaveOutline" :size="18" /></template>
-							</NcButton>
-							<NcButton v-if="features.chat && features.calendar" variant="tertiary" size="small" :aria-label="tr('Add events to the calendar')" :title="tr('Add events to the calendar')" @click="eventsFrom = message.id">
+							<SaveMenu v-if="message.content" :content="message.content" />
+							<NcButton v-if="message.content && features.chat && features.calendar" variant="tertiary" size="small" :aria-label="tr('Add events to the calendar')" :title="tr('Add events to the calendar')" @click="eventsFrom = message.id">
 								<template #icon><NcIconSvgWrapper :path="mdiCalendarPlusOutline" :size="18" /></template>
 							</NcButton>
 							<NcButton v-if="features.chat && message === messages.at(-1) && !busy" variant="tertiary" size="small" :aria-label="tr('Regenerate')" :title="tr('Regenerate')" @click="retry">
@@ -117,6 +116,10 @@
 						<template #icon><NcIconSvgWrapper :path="mdiInformationOutline" /></template>
 						{{ tr('The assistant can search the selected data. What it finds is sent to Mammouth.') }}
 					</NcActionText>
+					<NcActionText v-if="features.actions">
+						<template #icon><NcIconSvgWrapper :path="mdiPencilOutline" /></template>
+						{{ tr('It only changes something after you have confirmed it.') }}
+					</NcActionText>
 				</NcActions>
 				<ModelSelect v-model="model" />
 				<NcButton v-if="busy" class="composer__send" variant="secondary" :aria-label="tr('Stop')" :title="tr('Stop')" @click="stop">
@@ -137,7 +140,7 @@
 </template>
 
 <script setup>
-import { mdiAlertCircleOutline, mdiArrowUp, mdiCalendarPlusOutline, mdiClose, mdiContentCopy, mdiContentSaveOutline, mdiDatabaseSearchOutline, mdiInformationOutline, mdiMagnify, mdiPaperclip, mdiPencilOutline, mdiRefresh, mdiStop, mdiTextBoxMultipleOutline, mdiTextBoxOutline } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiArrowUp, mdiCalendarPlusOutline, mdiClose, mdiContentCopy, mdiDatabaseSearchOutline, mdiInformationOutline, mdiMagnify, mdiPaperclip, mdiPencilOutline, mdiRefresh, mdiStop, mdiTextBoxMultipleOutline, mdiTextBoxOutline } from '@mdi/js'
 import { getFilePickerBuilder, showError } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -154,15 +157,17 @@ import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcRichText from '@nextcloud/vue/components/NcRichText'
+import ActionCard from './ActionCard.vue'
 import AppLogo from './AppLogo.vue'
 import EventsDialog from './EventsDialog.vue'
 import ModelSelect from './ModelSelect.vue'
+import SaveMenu from './SaveMenu.vue'
 import TemplateEditor from './TemplateEditor.vue'
 import { api } from '../api.js'
 import { isSupported, MAX_FILES } from '../filetypes.js'
 import { tr } from '../l10n.js'
 import { formatCost, loadTemplates, saveTemplates, store, upsertChat } from '../store.js'
-import { copy, save } from '../actions.js'
+import { copy } from '../actions.js'
 
 const props = defineProps({
 	chatId: { type: Number, default: 0 },

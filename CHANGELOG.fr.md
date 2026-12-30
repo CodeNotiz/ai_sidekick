@@ -2,6 +2,13 @@
 
 [English](CHANGELOG.md) · [Deutsch](CHANGELOG.de.md)
 
+## 1.8.2 – 2026-12-30
+
+- L'assistant peut maintenant **créer et modifier des événements, créer des contacts et enregistrer de nouveaux fichiers**. Il montre d'abord tous les détails et rien n'est modifié sans votre confirmation. Il est impossible de supprimer ou d'écraser quoi que ce soit
+- **Enregistrer les réponses comme document Word** (.docx) ou fichier texte, et les tableaux comme **fichier Excel** (.xlsx)
+- Les nouveaux fichiers peuvent être des documents Word ou des fichiers Excel, texte, Markdown ou CSV
+- Nouveau réglage *Modifications dans Nextcloud* pour les administrateurs
+
 ## 1.7.0 – 2026-12-28
 
 - **Nouvel identifiant `ai_sidekick`** (auparavant `mammouth_assistant`). Pour Nextcloud, c'est une nouvelle application. Le nom affiché reste le même

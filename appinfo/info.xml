@@ -12,7 +12,9 @@
 
 - Chat with any Mammouth chat model, with search and templates
 - Summarize files from Nextcloud or ask questions about them
-- Let the assistant look things up in your calendars, contacts and files. This is read-only and off until you turn it on
+- Let the assistant look things up in your calendars, contacts and files. This is off until you turn it on
+- Let it create and move events, add contacts and save files. Nothing is changed until you confirm it
+- Save answers as a text file or Word document and tables as an Excel file
 - Add events from an answer to your calendar after checking them
 - Translate, rewrite, correct and summarize text
 - Generate images, saved to Nextcloud and tagged "Generated using AI"
@@ -26,7 +28,9 @@ This is not an official Mammouth AI product. The name Mammouth belongs to Mammou
 
 - Chat mit allen Chat-Modellen von Mammouth, mit Suche und Vorlagen
 - Dateien aus Nextcloud zusammenfassen oder befragen
-- Den Assistenten in Kalendern, Kontakten und Dateien nachschlagen lassen, nur lesend und erst nach dem Einschalten
+- Den Assistenten in Kalendern, Kontakten und Dateien nachschlagen lassen, erst nach dem Einschalten
+- Termine anlegen und verschieben, Kontakte anlegen und Dateien speichern lassen. Geändert wird erst nach deiner Bestätigung
+- Antworten als Textdatei oder Word-Dokument und Tabellen als Excel-Datei speichern
 - Termine aus einer Antwort nach Prüfung in den Kalender übernehmen
 - Texte übersetzen, umschreiben, korrigieren und zusammenfassen
 - Bilder erzeugen, in Nextcloud gespeichert und mit „Generated using AI“ markiert
@@ -40,7 +44,9 @@ Kein offizielles Produkt von Mammouth AI. Der Name Mammouth gehört Mammouth AI.
 
 - Discussions avec tous les modèles de chat de Mammouth, avec recherche et modèles de texte
 - Résumer des fichiers de Nextcloud ou poser des questions à leur sujet
-- Laisser l'assistant consulter vos calendriers, contacts et fichiers, en lecture seule et seulement si vous l'activez
+- Laisser l'assistant consulter vos calendriers, contacts et fichiers, seulement si vous l'activez
+- Lui faire créer et déplacer des événements, ajouter des contacts et enregistrer des fichiers. Rien n'est modifié sans votre confirmation
+- Enregistrer les réponses comme fichier texte ou document Word, et les tableaux comme fichier Excel
 - Ajouter les événements d'une réponse à votre calendrier après vérification
 - Traduire, reformuler, corriger et résumer des textes
 - Générer des images, enregistrées dans Nextcloud avec l'étiquette « Generated using AI »
@@ -50,9 +56,9 @@ Chaque utilisateur a besoin d'un compte avec un forfait payant sur [mammouth.ai]
 **Confidentialité :** les messages, l'historique de la discussion et les fichiers joints sont envoyés à Mammouth AI (api.mammouth.ai) pour y être traités. Si vous activez l'accès aux calendriers, contacts ou fichiers, ce que l'assistant y trouve est également envoyé.
 
 Ce n'est pas un produit officiel de Mammouth AI. Le nom Mammouth appartient à Mammouth AI.]]></description>
-	<version>1.7.0</version>
+	<version>1.8.2</version>
 	<licence>agpl</licence>
-	<author>Jörg</author>
+	<author>Jörg Einfeldt (CodeNotiz)</author>
 	<namespace>AiSidekick</namespace>
 	<documentation>
 		<user>https://github.com/CodeNotiz/ai_sidekick/blob/main/README.md#getting-started</user>
@@ -64,9 +70,10 @@ Ce n'est pas un produit officiel de Mammouth AI. Le nom Mammouth appartient à M
 	<bugs>https://github.com/CodeNotiz/ai_sidekick/issues</bugs>
 	<repository type="git">https://github.com/CodeNotiz/ai_sidekick.git</repository>
 	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/window.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/actions.png</screenshot>
 	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/chat-light.png</screenshot>
 	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/text.png</screenshot>
-	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/admin.png</screenshot>
+	<screenshot>https://raw.githubusercontent.com/CodeNotiz/ai_sidekick/main/docs/screenshots/administration.png</screenshot>
 	<dependencies>
 		<php min-version="8.3"/>
 		<nextcloud min-version="35" max-version="35"/>

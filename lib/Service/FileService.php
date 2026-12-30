@@ -9,6 +9,8 @@ namespace OCA\AiSidekick\Service;
 use OCP\AppFramework\Http;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use OCP\Files\IFilenameValidator;
+use OCP\Files\InvalidPathException;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
 use OCP\IDateTimeZone;
@@ -19,6 +21,8 @@ use Psr\Log\LoggerInterface;
 /** Liest Anhänge aus dem Bereich des Nutzers und speichert Ergebnisse dort. */
 class FileService {
 	public const MAX_FILES = 10;
+	/** Formate, in denen Texte gespeichert werden können */
+	public const WRITABLE = ['md', 'txt', 'csv', 'docx', 'xlsx'];
 	private const MAX_BYTES = 25 * 1024 * 1024;
 	private const MAX_CHARS = 300_000;
 	private const MAX_XML = 60 * 1024 * 1024;
@@ -35,6 +39,9 @@ class FileService {
 		private IL10N $l,
 		private AiTagService $aiTag,
 		private LoggerInterface $logger,
+		private IFilenameValidator $names,
+		private DocxWriter $docx,
+		private XlsxWriter $xlsx,
 	) {
 	}
 
@@ -98,8 +105,44 @@ class FileService {
 	}
 
 	/** @return array{fileId:int, name:string, path:string} */
-	public function saveText(string $userId, string $folder, string $name, string $content): array {
-		return $this->save($this->folder($userId, $folder), self::slug($name, $this->l->t('Text')) . '.md', $content, $userId);
+	public function saveText(string $userId, string $folder, string $name, string $content, string $format = 'md'): array {
+		if (!in_array($format, self::WRITABLE, true) || trim($content) === '') {
+			throw new AppException($this->l->t('Invalid input.'));
+		}
+		return $this->create($userId, $folder . '/' . self::slug($name, $this->l->t('Text')) . '.' . $format, $content);
+	}
+
+	/**
+	 * Prüft Namen und Ordner für eine neue Datei. Der Ordner wird erst beim Speichern angelegt.
+	 *
+	 * @return string vollständiger Pfad
+	 * @throws AppException für das Modell
+	 */
+	public function newPath(string $folder, string $name): string {
+		if (!in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), self::WRITABLE, true) || pathinfo($name, PATHINFO_FILENAME) === '') {
+			throw new AppException('name must end in one of: .' . implode(', .', self::WRITABLE));
+		}
+		$parts = [...array_filter(explode('/', $folder), static fn (string $part): bool => $part !== ''), $name];
+		foreach ($parts as $part) {
+			try {
+				$this->names->validateFilename($part);
+			} catch (InvalidPathException $e) {
+				throw new AppException('The name "' . $part . '" is not allowed. ' . $e->getMessage());
+			}
+		}
+		return '/' . implode('/', $parts);
+	}
+
+	/** @return array{fileId:int, name:string, path:string} neue Datei, Vorhandenes wird nie überschrieben */
+	public function create(string $userId, string $path, string $content): array {
+		$parts = explode('/', trim($path, '/'));
+		$name = array_pop($parts);
+		$content = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+			'docx' => $this->docx->fromMarkdown($content),
+			'xlsx' => $this->xlsx->fromText($content, $this->l->getLocaleCode()),
+			default => $content,
+		};
+		return $this->save($parts === [] ? $this->root->getUserFolder($userId) : $this->folder($userId, implode('/', $parts)), $name, $content, $userId);
 	}
 
 	/** @return array{fileId:int, name:string, path:string} */

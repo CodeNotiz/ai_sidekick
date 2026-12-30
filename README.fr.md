@@ -29,7 +29,9 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 - **Fichiers :** joignez des fichiers à la discussion ou choisissez *Demander à Mammouth* dans le menu des fichiers.
 - **Modèles de texte :** enregistrez les instructions que vous utilisez souvent et insérez-les dans un message. Les administrateurs peuvent en proposer à tous.
 - **Recherche :** retrouvez une discussion par son titre ou le texte de ses messages, dans l'application ou avec la recherche de Nextcloud. Le contenu des fichiers joints n'est pas pris en compte.
-- **Accès à Nextcloud :** si vous l'autorisez, l'assistant consulte lui-même les événements, les contacts et les fichiers pour répondre. Vous choisissez les données qu'il peut parcourir et la réponse indique ce qu'il a consulté. Il peut seulement lire, sans rien modifier.
+- **Accès à Nextcloud :** si vous l'autorisez, l'assistant consulte lui-même les événements, les contacts et les fichiers pour répondre. Vous choisissez les données qu'il peut parcourir et la réponse indique ce qu'il a consulté.
+- **Modifications après confirmation :** demandez à l'assistant de créer ou de déplacer un événement, d'ajouter un contact ou d'enregistrer un fichier. Il montre exactement ce qu'il va écrire et rien ne se passe sans votre confirmation. Il ne peut rien supprimer ni écraser, et ne modifie ni les événements récurrents ni ceux qui ont des participants.
+- **Enregistrer comme document :** enregistrez une réponse en un clic dans Nextcloud, comme fichier texte ou document Word (.docx). Les tableaux d'une réponse peuvent aussi être enregistrés comme fichier Excel (.xlsx), avec de vrais nombres, des dates et des formules simples.
 - **Calendrier :** repérez les événements dans une réponse, vérifiez-les et ajoutez-les à un calendrier Nextcloud. Rien n'est ajouté sans votre confirmation et personne n'est invité.
 - **S'ouvre dans une fenêtre** au-dessus de la page actuelle, sans quitter vos fichiers ou vos paramètres.
 - **Outils de texte :** traduire, reformuler, corriger et résumer.
@@ -37,6 +39,13 @@ Cette application est autonome. Elle n'a besoin ni de Nextcloud Assistant ni de 
 - **Coûts :** le prix de chaque réponse est affiché lorsque Mammouth le communique.
 - **Une clé par utilisateur :** chacun saisit sa propre clé API Mammouth et utilise son propre crédit.
 - **Langues :** l'anglais et 45 autres traductions, y compris des langues écrites de droite à gauche.
+
+<details>
+<summary>Capture d'écran de modifications à confirmer</summary>
+
+![Événement et document Word en attente de confirmation, contenu d'exemple, en anglais](docs/screenshots/actions.png)
+
+</details>
 
 <details>
 <summary>Capture d'écran des outils de texte</summary>
@@ -119,7 +128,7 @@ Les administrateurs trouvent la section *Assistant (API de Mammouth.ai)* dans le
 
 | Paramètre | Valeur par défaut | Remarques |
 |---|---|---|
-| Icône dans la barre d'en-tête, discussions, analyse de fichiers, outils de texte, images, calendrier, accès à Nextcloud | activé | Chaque élément peut être désactivé. Les fonctions désactivées sont aussi bloquées sur le serveur, les discussions enregistrées restent lisibles |
+| Icône dans la barre d'en-tête, discussions, analyse de fichiers, outils de texte, images, calendrier, accès à Nextcloud, modifications dans Nextcloud | activé | Chaque élément peut être désactivé. Les fonctions désactivées sont aussi bloquées sur le serveur, les discussions enregistrées restent lisibles |
 | Modèles, longueur de réponse et dossier par défaut | voir ci-dessus | S'appliquent aux utilisateurs qui n'ont pas choisi leurs propres paramètres |
 | Modèles autorisés | tous | Listes distinctes pour les discussions et les textes, et pour les images. Les modèles par défaut sont toujours autorisés. Dès qu'une liste est définie, les nouveaux modèles de Mammouth doivent y être ajoutés |
 | Instructions pour toutes les discussions | vide | Priment sur les instructions des utilisateurs, `{user}` est remplacé par le nom affiché |
@@ -133,7 +142,7 @@ Il n'y a pas de clé API commune. Chaque utilisateur a besoin de la sienne.
 <details>
 <summary>Capture d'écran de la page d'administration</summary>
 
-![Paramètres d'administration, en anglais](docs/screenshots/admin.png)
+![Paramètres d'administration, en anglais](docs/screenshots/administration.png)
 
 </details>
 
@@ -239,7 +248,7 @@ npm run build
 `js/` et `vendor/` sont créés lors de la compilation et ne font pas partie du dépôt. Pour créer l'archive, exécutez cette commande dans le dossier parent :
 
 ```bash
-tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=docs --exclude=scripts ai_sidekick
+tar czf ai_sidekick.tar.gz --exclude=node_modules --exclude=.git --exclude=.gitignore --exclude=.github --exclude=docs --exclude=scripts ai_sidekick
 ```
 
 ### Traductions
@@ -248,4 +257,4 @@ Chaque langue a un fichier `.js` et un fichier `.json` au contenu identique dans
 
 ## Licence
 
-[AGPL-3.0-or-later](COPYING). Le nom Mammouth appartient à Mammouth AI et n'est pas couvert par cette licence. Les fichiers PDF sont lus avec [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0).
+[AGPL-3.0-or-later](COPYING). Le nom Mammouth appartient à Mammouth AI et n'est pas couvert par cette licence. Les fichiers PDF sont lus avec [smalot/pdfparser](https://github.com/smalot/pdfparser) (LGPL-3.0), le Markdown des fichiers Word et Excel avec [Parsedown](https://github.com/erusev/parsedown) (MIT).

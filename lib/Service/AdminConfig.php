@@ -26,6 +26,7 @@ class AdminConfig {
 		'images' => ['feature_images', true],
 		'calendar' => ['feature_calendar', true],
 		'tools' => ['feature_tools', true],
+		'actions' => ['feature_actions', true],
 		'userInstructions' => ['user_instructions', true],
 		// Kostet eine zusätzliche Anfrage vom Guthaben des Nutzers, deshalb anfangs aus.
 		'autoTitle' => ['auto_title', false],
@@ -111,7 +112,7 @@ class AdminConfig {
 
 	/** Was die App im Browser wissen muss. Die Anweisungen der Administration gehören nicht dazu. */
 	public function features(): array {
-		return array_map($this->isOn(...), ['chat' => 'chat', 'files' => 'files', 'text' => 'text', 'images' => 'images', 'calendar' => 'calendar', 'tools' => 'tools', 'userInstructions' => 'userInstructions']);
+		return array_map($this->isOn(...), ['chat' => 'chat', 'files' => 'files', 'text' => 'text', 'images' => 'images', 'calendar' => 'calendar', 'tools' => 'tools', 'actions' => 'actions', 'userInstructions' => 'userInstructions']);
 	}
 
 	public function export(): array {

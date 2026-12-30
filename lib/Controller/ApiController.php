@@ -17,6 +17,7 @@ use OCA\AiSidekick\Service\MammouthClient;
 use OCA\AiSidekick\Service\ModelService;
 use OCA\AiSidekick\Service\SettingsService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
@@ -171,6 +172,22 @@ class ApiController extends Controller {
 		return $this->stream(fn (EventStreamResponse $out) => $this->assistant->retry($out, $this->userId, $id, $this->model($model), $sources, $timeZone));
 	}
 
+	#[NoAdminRequired]
+	#[UserRateLimit(limit: 60, period: 60)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/actions/{id}')]
+	public function decideAction(int $id, bool $confirm): DataResponse {
+		return $this->respond(function () use ($id, $confirm): array {
+			try {
+				return $this->assistant->decide($this->userId, $id, $confirm);
+			} catch (AppException $e) {
+				throw $e;
+			} catch (\Throwable $e) {
+				$this->logger->error('Bestätigte Änderung ist fehlgeschlagen', ['exception' => $e, 'app' => Application::APP_ID]);
+				throw new AppException($this->l->t('Unexpected error.'), Http::STATUS_INTERNAL_SERVER_ERROR);
+			}
+		});
+	}
+
 	// Texte und Bilder
 
 	#[NoAdminRequired]
@@ -196,8 +213,8 @@ class ApiController extends Controller {
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 60, period: 60)]
 	#[FrontpageRoute(verb: 'POST', url: '/api/save')]
-	public function save(string $name, string $content): DataResponse {
-		return $this->respond(fn (): array => $this->files->saveText($this->userId, $this->settings->folder($this->userId), $name, $content));
+	public function save(string $name, string $content, string $format = 'md'): DataResponse {
+		return $this->respond(fn (): array => $this->files->saveText($this->userId, $this->settings->folder($this->userId), $name, $content, $format));
 	}
 
 	#[NoAdminRequired]

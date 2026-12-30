@@ -62,7 +62,7 @@ class DeleteData extends Command {
 		if ($old) {
 			$this->deleteOldApp();
 		} else {
-			foreach (['ai_sidekick_messages', 'ai_sidekick_chats'] as $table) {
+			foreach (['ai_sidekick_actions', 'ai_sidekick_messages', 'ai_sidekick_chats'] as $table) {
 				$this->db->getQueryBuilder()->delete($table)->executeStatement();
 			}
 			$this->deleteConfig(Application::APP_ID, self::KEEP);

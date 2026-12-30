@@ -144,7 +144,7 @@ class ChatRepository {
 	}
 
 	public function delete(int $chatId): void {
-		foreach (['ai_sidekick_messages' => 'chat_id', 'ai_sidekick_chats' => 'id'] as $table => $column) {
+		foreach (['ai_sidekick_actions' => 'chat_id', 'ai_sidekick_messages' => 'chat_id', 'ai_sidekick_chats' => 'id'] as $table => $column) {
 			$qb = $this->db->getQueryBuilder();
 			$qb->delete($table)
 				->where($qb->expr()->eq($column, $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)));
@@ -170,6 +170,7 @@ class ChatRepository {
 		$result = $qb->executeQuery();
 		$rows = $result->fetchAll();
 		$result->closeCursor();
+		$actions = $this->actions($chatId);
 		return array_map(static fn (array $r): array => [
 			'id' => (int)$r['id'],
 			'role' => $r['role'],
@@ -180,6 +181,7 @@ class ChatRepository {
 			'cost' => $r['cost'] === null ? null : (float)$r['cost'],
 			'finish' => $r['finish'],
 			'steps' => json_decode((string)($r['steps'] ?? ''), true) ?: [],
+			'actions' => $actions[(int)$r['id']] ?? [],
 			'createdAt' => (int)$r['created_at'],
 		], $rows);
 	}
@@ -206,10 +208,75 @@ class ChatRepository {
 	}
 
 	public function deleteMessage(int $messageId): void {
+		foreach (['ai_sidekick_actions' => 'message_id', 'ai_sidekick_messages' => 'id'] as $table => $column) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->delete($table)
+				->where($qb->expr()->eq($column, $qb->createNamedParameter($messageId, IQueryBuilder::PARAM_INT)));
+			$qb->executeStatement();
+		}
+	}
+
+	/** @return array die gespeicherte Änderung für die Oberfläche */
+	public function addAction(int $chatId, int $messageId, string $tool, array $data, array $view): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete('ai_sidekick_messages')
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($messageId, IQueryBuilder::PARAM_INT)));
+		$qb->insert('ai_sidekick_actions')->values([
+			'chat_id' => $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT),
+			'message_id' => $qb->createNamedParameter($messageId, IQueryBuilder::PARAM_INT),
+			'tool' => $qb->createNamedParameter($tool),
+			'state' => $qb->createNamedParameter('pending'),
+			'data' => $qb->createNamedParameter(json_encode($data, JSON_THROW_ON_ERROR)),
+			'view' => $qb->createNamedParameter(json_encode($view, JSON_THROW_ON_ERROR)),
+		]);
 		$qb->executeStatement();
+		return ['id' => $qb->getLastInsertId(), 'state' => 'pending'] + $view;
+	}
+
+	/** @return array<int, list<array>> Änderungen nach Nachricht */
+	private function actions(int $chatId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'message_id', 'state', 'view')->from('ai_sidekick_actions')
+			->where($qb->expr()->eq('chat_id', $qb->createNamedParameter($chatId, IQueryBuilder::PARAM_INT)))
+			->orderBy('id', 'ASC');
+		$result = $qb->executeQuery();
+		$found = [];
+		while ($row = $result->fetch()) {
+			$found[(int)$row['message_id']][] = ['id' => (int)$row['id'], 'state' => $row['state']] + json_decode((string)$row['view'], true);
+		}
+		$result->closeCursor();
+		return $found;
+	}
+
+	/** @return array{tool:string, state:string, data:array, view:array} */
+	public function action(int $actionId, string $userId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('a.tool', 'a.state', 'a.data', 'a.view')->from('ai_sidekick_actions', 'a')
+			->innerJoin('a', 'ai_sidekick_chats', 'c', $qb->expr()->eq('c.id', 'a.chat_id'))
+			->where($qb->expr()->eq('a.id', $qb->createNamedParameter($actionId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('c.user_id', $qb->createNamedParameter($userId)));
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+		if ($row === false) {
+			throw new AppException($this->l->t('Not found.'), Http::STATUS_NOT_FOUND);
+		}
+		return ['tool' => $row['tool'], 'state' => $row['state'], 'data' => json_decode((string)$row['data'], true) ?? [], 'view' => json_decode((string)$row['view'], true) ?? []];
+	}
+
+	/**
+	 * Zustand in einem Schritt wechseln, damit ein doppelter Klick nichts doppelt ausführt.
+	 *
+	 * @return bool false, wenn die Änderung nicht mehr im Zustand $from ist
+	 */
+	public function moveAction(int $actionId, string $from, string $to, ?array $view = null): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update('ai_sidekick_actions')
+			->set('state', $qb->createNamedParameter($to))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($actionId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('state', $qb->createNamedParameter($from)));
+		if ($view !== null) {
+			$qb->set('view', $qb->createNamedParameter(json_encode($view, JSON_THROW_ON_ERROR)));
+		}
+		return $qb->executeStatement() === 1;
 	}
 
 	private static function chatRow(array $r): array {

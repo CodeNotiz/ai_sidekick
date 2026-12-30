@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace OCA\AiSidekick\Service;
 
+use OCP\AppFramework\Http;
 use OCP\Calendar\Exceptions\CalendarException;
 use OCP\Calendar\ICalendarIsEnabled;
 use OCP\Calendar\ICalendarIsWritable;
@@ -17,6 +18,7 @@ use OCP\IDateTimeZone;
 use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\Component\VEvent;
 
 /** Termine in Texten finden und nach der Bestätigung in einen Kalender eintragen. */
 class CalendarService {
@@ -29,6 +31,7 @@ class CalendarService {
 		private IDateTimeZone $timeZone,
 		private LoggerInterface $logger,
 		private IL10N $l,
+		private EventStore $store,
 	) {
 	}
 
@@ -138,6 +141,96 @@ class CalendarService {
 		}, $entries);
 	}
 
+	/**
+	 * Angaben prüfen, ohne etwas einzutragen.
+	 *
+	 * @throws AppException bei falschen Angaben
+	 */
+	public function check(array $event, string $timeZone): void {
+		$this->toIcs($event, $this->zone($timeZone));
+	}
+
+	/** @return array{etag:string, calendar:string, event:array} ein einzelner Termin in der Form von add() */
+	public function read(string $userId, string $id, \DateTimeZone $zone): array {
+		$found = $this->store->read($userId, $id);
+		$event = $found['event'];
+		$allDay = isset($event->DTSTART) && !$event->DTSTART->hasTime();
+		// Ein ganzer Tag gilt in jeder Zeitzone, er darf nicht verschoben werden.
+		$start = $event->DTSTART?->getDateTime($zone);
+		if ($start === null) {
+			throw new AppException('This event has no start.');
+		}
+		$end = match (true) {
+			isset($event->DTEND) => $event->DTEND->getDateTime($zone),
+			isset($event->DURATION) => $start->add($event->DURATION->getDateInterval()),
+			default => $allDay ? $start->modify('+1 day') : $start,
+		};
+		$format = $allDay ? 'Y-m-d' : 'Y-m-d\TH:i';
+		if ($allDay) {
+			$end = max($start, $end->modify('-1 day'));
+		} else {
+			$start = $start->setTimezone($zone);
+			$end = $end->setTimezone($zone);
+		}
+		return ['etag' => $found['etag'], 'calendar' => $found['calendar'], 'event' => [
+			'title' => (string)$event->SUMMARY,
+			'allDay' => $allDay,
+			'start' => $start->format($format),
+			'end' => $end->format($format),
+			'location' => (string)$event->LOCATION,
+			'description' => (string)$event->DESCRIPTION,
+		]];
+	}
+
+	/**
+	 * Nur die genannten Angaben ändern, Erinnerungen und alles andere bleiben.
+	 *
+	 * @param array $changes Teil der Angaben von add(), Anfang und Ende nur zusammen mit allDay
+	 */
+	public function update(string $userId, string $id, string $etag, array $changes, string $timeZone): void {
+		$found = $this->store->read($userId, $id);
+		if ($found['etag'] !== $etag) {
+			throw new AppException($this->l->t('The event has been changed in the meantime.'), Http::STATUS_CONFLICT);
+		}
+		$event = $found['event'];
+		foreach (['title' => 'SUMMARY', 'location' => 'LOCATION', 'description' => 'DESCRIPTION'] as $name => $property) {
+			if (isset($changes[$name])) {
+				unset($event->$property);
+				if ($changes[$name] !== '') {
+					$event->add($property, $changes[$name]);
+				}
+			}
+		}
+		if (isset($changes['start'], $changes['end'], $changes['allDay'])) {
+			unset($event->DTSTART, $event->DTEND, $event->DURATION);
+			$zone = $this->zone($timeZone);
+			$start = $this->parse($changes['start'], $changes['allDay'], $zone);
+			$end = $this->parse($changes['end'], $changes['allDay'], $zone);
+			if ($start === null || $end === null) {
+				throw $this->invalid();
+			}
+			$this->setTimes($event, $changes['allDay'], $start, $end);
+		}
+		$now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+		$sequence = (int)(string)$event->SEQUENCE + 1;
+		unset($event->DTSTAMP, $event->SEQUENCE, $event->{'LAST-MODIFIED'});
+		$event->add('DTSTAMP', $now);
+		$event->add('LAST-MODIFIED', $now);
+		$event->add('SEQUENCE', $sequence);
+		$this->store->write($userId, $id, $found['object']);
+	}
+
+	private function setTimes(VEvent $event, bool $allDay, \DateTimeImmutable $start, \DateTimeImmutable $end): void {
+		if ($allDay) {
+			// Im Kalenderformat ist das Ende der erste Tag danach.
+			$event->add('DTSTART', $start->format('Ymd'), ['VALUE' => 'DATE']);
+			$event->add('DTEND', $end->modify('+1 day')->format('Ymd'), ['VALUE' => 'DATE']);
+		} else {
+			$event->add('DTSTART', $start);
+			$event->add('DTEND', $end);
+		}
+	}
+
 	/** @return array{string, string} Kennung und Inhalt */
 	private function toIcs(mixed $event, \DateTimeZone $zone): array {
 		$text = function (string $name, int $max) use ($event): string {
@@ -167,14 +260,7 @@ class CalendarService {
 			'DESCRIPTION' => $text('description', 5000),
 			'STATUS' => 'CONFIRMED',
 		]));
-		if ($allDay) {
-			// Im Kalenderformat ist das Ende der erste Tag danach.
-			$entry->add('DTSTART', $start->format('Ymd'), ['VALUE' => 'DATE']);
-			$entry->add('DTEND', $end->modify('+1 day')->format('Ymd'), ['VALUE' => 'DATE']);
-		} else {
-			$entry->add('DTSTART', $start);
-			$entry->add('DTEND', $end);
-		}
+		$this->setTimes($entry, $allDay, $start, $end);
 		return [$uid, $calendar->serialize()];
 	}
 
